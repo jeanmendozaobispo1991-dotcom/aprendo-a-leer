@@ -103,7 +103,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
   <div id="stage">
     <div id="board"></div>
     <div id="tray"><span id="trayTxt">Aquí caerán las letras</span></div>
-    <svg id="lines" aria-hidden="true"><polyline id="ok" points=""/></svg>
+    <svg id="lines" aria-hidden="true"><path id="ok" d=""/></svg>
   </div>
   <div id="done" class="donecard" hidden>
     <h3>¡Ordenaste el abecedario!</h3>
@@ -148,6 +148,8 @@ select{font:inherit;font-size:16px;min-height:44px;width:100%;border-radius:12px
   </div>
 </div>
 
+<script src="vendor/capacitor.js"></script>
+<script src="vendor/tts.js"></script>
 <script>
 {
 const L=[['A','a'],['B','be'],['C','ce'],['D','de'],['E','e'],['F','efe'],['G','ge'],['H','hache'],['I','i'],['J','jota'],['K','ka'],['L','ele'],['M','eme'],['N','ene'],['Ñ','eñe'],['O','o'],['P','pe'],['Q','cu'],['R','erre'],['S','ese'],['T','te'],['U','u'],['V','uve'],['W','uve doble'],['X','equis'],['Y','ye'],['Z','zeta']];
@@ -159,25 +161,37 @@ try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)S=Object.assign(S
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 let ac=null;
-function plin(f=660,d=.35,v=.2){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function plin(f=660,d=.35,v=.2){try{actx();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
 
 let voices=[],voice=null,sayTimer=0;
 const norm=v=>v.lang.replace('_','-');
 function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang))}catch(e){voices=[]}
   const pref=['es-PE','es-419','es-MX','es-US','es-CO','es-CL','es-AR'];
   voice=voices.find(v=>v.name===S.voice)||pref.map(p=>voices.find(v=>norm(v)===p)).find(Boolean)||voices.find(v=>!/-ES$/i.test(norm(v)))||voices[0]||null;fillVoices()}
-function fillVoices(){const sel=$('voiceSel');if(NT()){sel.hidden=true;$('voiceNote').textContent='La app usa la voz del celular. Para cambiarla, ve a Ajustes del teléfono, busca "Texto a voz" y elige una voz en español.';return}sel.innerHTML='';voices.forEach(v=>{const o=new Option(v.name+' ('+norm(v)+')',v.name);if(voice&&v.name===voice.name)o.selected=true;sel.add(o)});
+function fillVoices(){const sel=$('voiceSel');if(NT()){sel.hidden=true;$('voiceNote').textContent='La app usa voces grabadas. Si falta algún audio, usa la voz del celular.';return}sel.innerHTML='';voices.forEach(v=>{const o=new Option(v.name+' ('+norm(v)+')',v.name);if(voice&&v.name===voice.name)o.selected=true;sel.add(o)});
   $('voiceNote').textContent=voices.length?'Elige la voz que suene más parecida a como hablan en casa.':'No encontré una voz en español en este equipo. Instala una voz en español en los ajustes del celular para escuchar las letras.'}
 try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
-function NT(){try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.TextToSpeech||null}catch(e){return null}}
+function NT(){try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;return(window.capacitorTextToSpeech&&window.capacitorTextToSpeech.TextToSpeech)||(C.Plugins&&C.Plugins.TextToSpeech)||null}catch(e){return null}}
 let ntLang='es-US';
-function say(text,cb){clearTimeout(sayTimer);let fired=false;const fin=()=>{if(fired)return;fired=true;cb&&cb()};
+function ttsSay(text,cb){clearTimeout(sayTimer);let fired=false;const fin=()=>{if(fired)return;fired=true;cb&&cb()};
   const T=NT();
   if(T){const go=()=>T.speak({text,lang:ntLang,rate:.85,pitch:1.05,volume:1,category:'ambient'});
     Promise.resolve(T.stop()).catch(()=>{}).then(go).then(fin,()=>{if(ntLang!=='es-ES'){ntLang='es-ES';return go().then(fin,fin)}fin()});
     if(cb)sayTimer=setTimeout(fin,1400+text.length*130);return}
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=voice?voice.lang:'es-419';if(voice)u.voice=voice;u.rate=.8;u.pitch=1.05;if(cb){u.onend=fin;u.onerror=fin}speechSynthesis.speak(u)}catch(e){}
   if(cb)sayTimer=setTimeout(fin,900+text.length*130)}
+
+const slug=t=>t.toLowerCase().replace(/ñ/g,'ny').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+const clips={};let cur=null,sayTok=0;
+function actx(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
+function clip(k){if(!(k in clips))clips[k]=fetch('audio/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>actx().decodeAudioData(b)).catch(()=>null);return clips[k]}
+function preload(){fetch('frases.json').then(r=>r.json()).then(F=>F.forEach(f=>clip(slug(f.t)))).catch(()=>{})}
+function hush(){sayTok++;clearTimeout(sayTimer);if(cur){try{cur.onended=null;cur.stop()}catch(e){}cur=null}try{speechSynthesis.cancel()}catch(e){}try{const T=NT();T&&T.stop()}catch(e){}}
+function say(text,cb){hush();const tok=sayTok;actx();
+  clip(slug(text)).then(buf=>{if(tok!==sayTok)return;
+    if(!buf||!ac){ttsSay(text,cb);return}
+    const src=ac.createBufferSource();src.buffer=buf;src.connect(ac.destination);cur=src;
+    src.onended=()=>{if(cur===src)cur=null;if(tok===sayTok&&cb)cb()};src.start()})}
 
 let tiles=[],phase='idle',next=0,awake=0,misses=0,sz=48,drag=null,readTok=0;
 const clamp=x=>Math.max(0,Math.min(1,x));
@@ -188,7 +202,7 @@ function layout(){const W=stage.clientWidth;if(!W)return;const cols=W<520?7:9;
   sz=Math.max(34,Math.min(60,Math.floor((W-(cols-1)*6)/cols)));stage.style.setProperty('--s',sz+'px');board.style.gridTemplateColumns=`repeat(${cols},${sz}px)`;
   const tc=Math.max(2,Math.floor((W-16)/(sz+10)));tray.style.minHeight=Math.max(220,Math.ceil(N/tc)*(sz+12)+20)+'px';
   tiles.forEach(t=>{if(t.state!=='drag')put(t)});drawLines()}
-function drawLines(){const pts=[];for(const t of tiles){if(t.state==='placed')pts.push(center(t.i).join(','));else break}okLine.setAttribute('points',pts.join(' '))}
+function drawLines(){let d='',py=null;for(const t of tiles){if(t.state!=='placed')break;const[x,y]=center(t.i);d+=(py!==null&&Math.abs(y-py)<2?'L':'M')+x+' '+y;py=y}okLine.setAttribute('d',d)}
 function bump(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),520)}
 function prompt(text,idx){ptxt.textContent=text;spk.hidden=idx==null;plet.textContent=(idx!=null&&S.showHint)?L[idx][0]:'';plet.hidden=!plet.textContent}
 
@@ -243,8 +257,8 @@ stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercance
 
 const ro=new ResizeObserver(()=>{if(!game.hidden&&!drag)layout()});ro.observe(stage);
 
-function openGame(){map.hidden=true;game.hidden=false;window.scrollTo(0,0);plin(660,.2,.12);start();say('Toca cada letra para despertarla')}
-function toMap(){readTok++;try{speechSynthesis.cancel()}catch(e){}try{NT()&&NT().stop()}catch(e){}game.hidden=true;map.hidden=false;renderMap()}
+function openGame(){preload();map.hidden=true;game.hidden=false;window.scrollTo(0,0);plin(660,.2,.12);start();say('Toca cada letra para despertarla')}
+function toMap(){readTok++;hush();game.hidden=true;map.hidden=false;renderMap()}
 function openPanel(){const es=Object.entries(S.errors).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
   $('errs').innerHTML=es.length?es.map(([k,v])=>`<span class="chip">${k} · ${v} ${v===1?'vez':'veces'}</span>`).join(''):'<p>Todavía nada. Aquí verás las letras que le cuesta encontrar.</p>';
   $('optHint').checked=!!S.showHint;loadVoices();panel.hidden=false}

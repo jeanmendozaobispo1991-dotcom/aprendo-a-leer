@@ -32,6 +32,24 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Generar voces
+        env:
+          VOZ: es_MX-claude-high
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q piper-tts==1.9.0
+          python -m piper.download_voices --download-dir voces "$VOZ"
+          python scripts/generar_voces.py "voces/$VOZ.onnx"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voces-mp3
+          path: www/audio
+
       - name: Crear proyecto Android
         run: |
           npx cap add android
