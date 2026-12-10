@@ -1,270 +1,323 @@
 [
 {
 "t": "a",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">A</say-as></prosody>"
 },
 {
 "t": "be",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">B</say-as></prosody>"
 },
 {
 "t": "ce",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">C</say-as></prosody>"
 },
 {
 "t": "de",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">D</say-as></prosody>"
 },
 {
 "t": "e",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">E</say-as></prosody>"
 },
 {
 "t": "efe",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">F</say-as></prosody>"
 },
 {
 "t": "ge",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">G</say-as></prosody>"
 },
 {
 "t": "hache",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">H</say-as></prosody>"
 },
 {
 "t": "i",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">I</say-as></prosody>"
 },
 {
 "t": "jota",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">J</say-as></prosody>"
 },
 {
 "t": "ka",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">K</say-as></prosody>"
 },
 {
 "t": "ele",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">L</say-as></prosody>"
 },
 {
 "t": "eme",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">M</say-as></prosody>"
 },
 {
 "t": "ene",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">N</say-as></prosody>"
 },
 {
 "t": "eñe",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">Ñ</say-as></prosody>"
 },
 {
 "t": "o",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">O</say-as></prosody>"
 },
 {
 "t": "pe",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">P</say-as></prosody>"
 },
 {
 "t": "cu",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">Q</say-as></prosody>"
 },
 {
 "t": "erre",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">R</say-as></prosody>"
 },
 {
 "t": "ese",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">S</say-as></prosody>"
 },
 {
 "t": "te",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">T</say-as></prosody>"
 },
 {
 "t": "u",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">U</say-as></prosody>"
 },
 {
 "t": "uve",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\">uve</prosody>"
 },
 {
 "t": "uve doble",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\">uve doble</prosody>"
 },
 {
 "t": "equis",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">X</say-as></prosody>"
 },
 {
 "t": "ye",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">Y</say-as></prosody>"
 },
 {
 "t": "zeta",
-"ls": 1.35
+"x": "<prosody rate=\"-25%\"><say-as interpret-as=\"characters\">Z</say-as></prosody>"
 },
 {
-"t": "Busca la letra be"
+"t": "Busca la letra be",
+"x": "Busca la letra <say-as interpret-as=\"characters\">B</say-as>"
 },
 {
-"t": "Busca la letra ce"
+"t": "Busca la letra ce",
+"x": "Busca la letra <say-as interpret-as=\"characters\">C</say-as>"
 },
 {
-"t": "Busca la letra de"
+"t": "Busca la letra de",
+"x": "Busca la letra <say-as interpret-as=\"characters\">D</say-as>"
 },
 {
-"t": "Busca la letra e"
+"t": "Busca la letra e",
+"x": "Busca la letra <say-as interpret-as=\"characters\">E</say-as>"
 },
 {
-"t": "Busca la letra efe"
+"t": "Busca la letra efe",
+"x": "Busca la letra <say-as interpret-as=\"characters\">F</say-as>"
 },
 {
-"t": "Busca la letra ge"
+"t": "Busca la letra ge",
+"x": "Busca la letra <say-as interpret-as=\"characters\">G</say-as>"
 },
 {
-"t": "Busca la letra hache"
+"t": "Busca la letra hache",
+"x": "Busca la letra <say-as interpret-as=\"characters\">H</say-as>"
 },
 {
-"t": "Busca la letra i"
+"t": "Busca la letra i",
+"x": "Busca la letra <say-as interpret-as=\"characters\">I</say-as>"
 },
 {
-"t": "Busca la letra jota"
+"t": "Busca la letra jota",
+"x": "Busca la letra <say-as interpret-as=\"characters\">J</say-as>"
 },
 {
-"t": "Busca la letra ka"
+"t": "Busca la letra ka",
+"x": "Busca la letra <say-as interpret-as=\"characters\">K</say-as>"
 },
 {
-"t": "Busca la letra ele"
+"t": "Busca la letra ele",
+"x": "Busca la letra <say-as interpret-as=\"characters\">L</say-as>"
 },
 {
-"t": "Busca la letra eme"
+"t": "Busca la letra eme",
+"x": "Busca la letra <say-as interpret-as=\"characters\">M</say-as>"
 },
 {
-"t": "Busca la letra ene"
+"t": "Busca la letra ene",
+"x": "Busca la letra <say-as interpret-as=\"characters\">N</say-as>"
 },
 {
-"t": "Busca la letra eñe"
+"t": "Busca la letra eñe",
+"x": "Busca la letra <say-as interpret-as=\"characters\">Ñ</say-as>"
 },
 {
-"t": "Busca la letra o"
+"t": "Busca la letra o",
+"x": "Busca la letra <say-as interpret-as=\"characters\">O</say-as>"
 },
 {
-"t": "Busca la letra pe"
+"t": "Busca la letra pe",
+"x": "Busca la letra <say-as interpret-as=\"characters\">P</say-as>"
 },
 {
-"t": "Busca la letra cu"
+"t": "Busca la letra cu",
+"x": "Busca la letra <say-as interpret-as=\"characters\">Q</say-as>"
 },
 {
-"t": "Busca la letra erre"
+"t": "Busca la letra erre",
+"x": "Busca la letra <say-as interpret-as=\"characters\">R</say-as>"
 },
 {
-"t": "Busca la letra ese"
+"t": "Busca la letra ese",
+"x": "Busca la letra <say-as interpret-as=\"characters\">S</say-as>"
 },
 {
-"t": "Busca la letra te"
+"t": "Busca la letra te",
+"x": "Busca la letra <say-as interpret-as=\"characters\">T</say-as>"
 },
 {
-"t": "Busca la letra u"
+"t": "Busca la letra u",
+"x": "Busca la letra <say-as interpret-as=\"characters\">U</say-as>"
 },
 {
-"t": "Busca la letra uve"
+"t": "Busca la letra uve",
+"x": "Busca la letra uve"
 },
 {
-"t": "Busca la letra uve doble"
+"t": "Busca la letra uve doble",
+"x": "Busca la letra uve doble"
 },
 {
-"t": "Busca la letra equis"
+"t": "Busca la letra equis",
+"x": "Busca la letra <say-as interpret-as=\"characters\">X</say-as>"
 },
 {
-"t": "Busca la letra ye"
+"t": "Busca la letra ye",
+"x": "Busca la letra <say-as interpret-as=\"characters\">Y</say-as>"
 },
 {
-"t": "Busca la letra zeta"
+"t": "Busca la letra zeta",
+"x": "Busca la letra <say-as interpret-as=\"characters\">Z</say-as>"
 },
 {
-"t": "Esa es la a"
+"t": "Esa es la a",
+"x": "Esa es la <say-as interpret-as=\"characters\">A</say-as>"
 },
 {
-"t": "Esa es la be"
+"t": "Esa es la be",
+"x": "Esa es la <say-as interpret-as=\"characters\">B</say-as>"
 },
 {
-"t": "Esa es la ce"
+"t": "Esa es la ce",
+"x": "Esa es la <say-as interpret-as=\"characters\">C</say-as>"
 },
 {
-"t": "Esa es la de"
+"t": "Esa es la de",
+"x": "Esa es la <say-as interpret-as=\"characters\">D</say-as>"
 },
 {
-"t": "Esa es la e"
+"t": "Esa es la e",
+"x": "Esa es la <say-as interpret-as=\"characters\">E</say-as>"
 },
 {
-"t": "Esa es la efe"
+"t": "Esa es la efe",
+"x": "Esa es la <say-as interpret-as=\"characters\">F</say-as>"
 },
 {
-"t": "Esa es la ge"
+"t": "Esa es la ge",
+"x": "Esa es la <say-as interpret-as=\"characters\">G</say-as>"
 },
 {
-"t": "Esa es la hache"
+"t": "Esa es la hache",
+"x": "Esa es la <say-as interpret-as=\"characters\">H</say-as>"
 },
 {
-"t": "Esa es la i"
+"t": "Esa es la i",
+"x": "Esa es la <say-as interpret-as=\"characters\">I</say-as>"
 },
 {
-"t": "Esa es la jota"
+"t": "Esa es la jota",
+"x": "Esa es la <say-as interpret-as=\"characters\">J</say-as>"
 },
 {
-"t": "Esa es la ka"
+"t": "Esa es la ka",
+"x": "Esa es la <say-as interpret-as=\"characters\">K</say-as>"
 },
 {
-"t": "Esa es la ele"
+"t": "Esa es la ele",
+"x": "Esa es la <say-as interpret-as=\"characters\">L</say-as>"
 },
 {
-"t": "Esa es la eme"
+"t": "Esa es la eme",
+"x": "Esa es la <say-as interpret-as=\"characters\">M</say-as>"
 },
 {
-"t": "Esa es la ene"
+"t": "Esa es la ene",
+"x": "Esa es la <say-as interpret-as=\"characters\">N</say-as>"
 },
 {
-"t": "Esa es la eñe"
+"t": "Esa es la eñe",
+"x": "Esa es la <say-as interpret-as=\"characters\">Ñ</say-as>"
 },
 {
-"t": "Esa es la o"
+"t": "Esa es la o",
+"x": "Esa es la <say-as interpret-as=\"characters\">O</say-as>"
 },
 {
-"t": "Esa es la pe"
+"t": "Esa es la pe",
+"x": "Esa es la <say-as interpret-as=\"characters\">P</say-as>"
 },
 {
-"t": "Esa es la cu"
+"t": "Esa es la cu",
+"x": "Esa es la <say-as interpret-as=\"characters\">Q</say-as>"
 },
 {
-"t": "Esa es la erre"
+"t": "Esa es la erre",
+"x": "Esa es la <say-as interpret-as=\"characters\">R</say-as>"
 },
 {
-"t": "Esa es la ese"
+"t": "Esa es la ese",
+"x": "Esa es la <say-as interpret-as=\"characters\">S</say-as>"
 },
 {
-"t": "Esa es la te"
+"t": "Esa es la te",
+"x": "Esa es la <say-as interpret-as=\"characters\">T</say-as>"
 },
 {
-"t": "Esa es la u"
+"t": "Esa es la u",
+"x": "Esa es la <say-as interpret-as=\"characters\">U</say-as>"
 },
 {
-"t": "Esa es la uve"
+"t": "Esa es la uve",
+"x": "Esa es la uve"
 },
 {
-"t": "Esa es la uve doble"
+"t": "Esa es la uve doble",
+"x": "Esa es la uve doble"
 },
 {
-"t": "Esa es la equis"
+"t": "Esa es la equis",
+"x": "Esa es la <say-as interpret-as=\"characters\">X</say-as>"
 },
 {
-"t": "Esa es la ye"
+"t": "Esa es la ye",
+"x": "Esa es la <say-as interpret-as=\"characters\">Y</say-as>"
 },
 {
-"t": "Esa es la zeta"
+"t": "Esa es la zeta",
+"x": "Esa es la <say-as interpret-as=\"characters\">Z</say-as>"
 },
 {
 "t": "Toca cada letra para despertarla"

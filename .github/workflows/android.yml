@@ -11,6 +11,9 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+      AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
     steps:
       - uses: actions/checkout@v5
 
@@ -32,23 +35,19 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
+      - name: Generar voces (Azure, voz peruana Camila)
+        if: env.AZURE_SPEECH_KEY != ''
+        run: python3 scripts/generar_voces_azure.py
 
-      - name: Generar voces
-        env:
-          VOZ: es_MX-claude-high
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install -q piper-tts==1.9.0
-          python -m piper.download_voices --download-dir voces "$VOZ"
-          python scripts/generar_voces.py "voces/$VOZ.onnx"
+      - name: Aviso si falta la clave de Azure
+        if: env.AZURE_SPEECH_KEY == ''
+        run: echo "::warning::Falta el secreto AZURE_SPEECH_KEY. La app usará la voz del celular."
 
       - uses: actions/upload-artifact@v4
         with:
           name: voces-mp3
           path: www/audio
+          if-no-files-found: ignore
 
       - name: Crear proyecto Android
         run: |
