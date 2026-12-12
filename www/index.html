@@ -32,11 +32,13 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 
 <style>
 #map{background:linear-gradient(180deg,#d6e9ff 0%,#e6e4ff 50%,#f2eaff 100%);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:calc(18px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));gap:12px}
-.mtop{width:min(520px,100%);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.mtop{width:min(760px,100%);display:flex;justify-content:space-between;align-items:center;gap:12px}
 .mtop h1{font-size:clamp(32px,7vw,46px)}
 .mtop .btn{white-space:nowrap}
 .mtop p{margin:4px 0 0;color:var(--soft)}
-#world{width:min(520px,100%);height:auto;display:block;border-radius:28px;background:#e3e4ff;box-shadow:0 10px 0 #b9bde8,0 18px 30px rgba(60,60,140,.16)}
+#world.land{width:min(100%,calc((100vh - 130px) * 1.818))}
+body.land .mtop{width:min(100%,calc((100vh - 130px) * 1.818))}
+#world{width:min(760px,100%);height:auto;display:block;border-radius:28px;background:#e3e4ff;box-shadow:0 10px 0 #b9bde8,0 18px 30px rgba(60,60,140,.16)}
 .rbase{fill:none;stroke:#a9a3dc;stroke-width:52;stroke-linejoin:round;stroke-linecap:round}
 .redge{fill:none;stroke:#fff;stroke-width:56;stroke-linejoin:round;stroke-linecap:round}
 .road{fill:none;stroke:#ecebff;stroke-width:46;stroke-linejoin:round;stroke-linecap:round}
@@ -58,7 +60,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 </section>
 
 <style>
-#game{position:fixed;inset:0;overflow:hidden;background:linear-gradient(180deg,#86cbff 0%,#bfe4ff 45%,#e6f4ff 100%);min-height:100vh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) max(3vw,10px) calc(20px + env(safe-area-inset-bottom));gap:12px;max-width:820px;margin:0 auto}
+#game{position:fixed;inset:0;overflow:hidden;background:linear-gradient(180deg,#86cbff 0%,#bfe4ff 45%,#e6f4ff 100%);min-height:100vh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) max(3vw,10px) calc(20px + env(safe-area-inset-bottom));gap:12px;max-width:none;margin:0}
 .gh{display:flex;align-items:center;gap:10px}
 .gh h2{flex:1;font-size:20px;font-weight:600;text-align:center}
 .ib:active{border-image-source:url(kenney/ui/grey_button00.png);border-image-slice:10 12 10 fill;border-bottom-width:10px;margin-top:4px}
@@ -157,6 +159,7 @@ select{font:inherit;font-size:16px;min-height:44px;width:100%;border-radius:12px
 
 <script src="vendor/capacitor.js"></script>
 <script src="vendor/tts.js"></script>
+<script src="vendor/orientacion.js"></script>
 <script>
 {
 const L=[['A','a'],['B','be'],['C','ce'],['D','de'],['E','e'],['F','efe'],['G','ge'],['H','hache'],['I','i'],['J','jota'],['K','ka'],['L','ele'],['M','eme'],['N','ene'],['Ñ','eñe'],['O','o'],['P','pe'],['Q','cu'],['R','erre'],['S','ese'],['T','te'],['U','u'],['V','uve'],['W','uve doble'],['X','equis'],['Y','ye'],['Z','zeta']];
@@ -250,9 +253,15 @@ function igloo(x,g){const ice=['#f4fcff','#8fcdee','#bfe6fa'];
 function snowfall(x0,x1,y0,y1,n){let h='';for(let i=0;i<n;i++){const x=x0+Math.random()*(x1-x0),r=1.4+Math.random()*2,d=(3+Math.random()*4).toFixed(1),b=(-Math.random()*6).toFixed(1);
   h+=`<circle cx="${x.toFixed(1)}" cy="${y0}" r="${r.toFixed(1)}" fill="#fff" opacity=".9"><animate attributeName="cy" from="${y0}" to="${y1}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="cx" values="${x.toFixed(1)};${(x+6).toFixed(1)};${x.toFixed(1)}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/></circle>`}return h}
 function tree(x,y){return `<rect x="${x-2}" y="${y-16}" width="4" height="16" rx="2" fill="#7a4b2a"/><circle cx="${x}" cy="${y-22}" r="11" fill="#5fcf8a"/><circle cx="${x-3}" cy="${y-25}" r="4" fill="#9cf0b8"/>`}
-const MAPBG=`<defs><linearGradient id="msky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6ff"/><stop offset=".5" stop-color="#e3e4ff"/><stop offset="1" stop-color="#f1e9ff"/></linearGradient><pattern id="mdots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.6" fill="#ffffff" opacity=".7"/></pattern><radialGradient id="mblob"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="400" height="800" fill="url(#msky)"/><rect width="400" height="800" fill="url(#mdots)"/><circle cx="320" cy="140" r="130" fill="url(#mblob)"/><circle cx="70" cy="420" r="150" fill="url(#mblob)"/><circle cx="330" cy="640" r="120" fill="url(#mblob)"/><g transform="translate(18 40) scale(0.8)" opacity="0.9"><path d="M20 50 Q4 50 6 38 Q8 27 22 29 Q24 13 42 14 Q52 3 68 11 Q84 5 91 21 Q111 20 113 36 Q115 50 98 50 Z" fill="#fff"/></g><g transform="translate(270 250) scale(0.6)" opacity="0.8"><path d="M20 50 Q4 50 6 38 Q8 27 22 29 Q24 13 42 14 Q52 3 68 11 Q84 5 91 21 Q111 20 113 36 Q115 50 98 50 Z" fill="#fff"/></g><g transform="translate(10 560) scale(0.55)" opacity="0.75"><path d="M20 50 Q4 50 6 38 Q8 27 22 29 Q24 13 42 14 Q52 3 68 11 Q84 5 91 21 Q111 20 113 36 Q115 50 98 50 Z" fill="#fff"/></g><g transform="translate(300 500) scale(0.5)" opacity="0.7"><path d="M20 50 Q4 50 6 38 Q8 27 22 29 Q24 13 42 14 Q52 3 68 11 Q84 5 91 21 Q111 20 113 36 Q115 50 98 50 Z" fill="#fff"/></g><path d="M-10 640 Q30 600 110 612 Q190 608 236 650 Q262 690 236 742 Q200 800 110 806 Q20 806 -10 770 Z" fill="#9fd0f2"/><path d="M-10 632 Q30 592 110 604 Q190 600 234 642 Q258 682 232 732 Q196 790 110 796 Q20 796 -10 760 Z" fill="#ffffff"/><path d="M30 640 Q80 628 120 634 M160 640 Q190 646 206 662" stroke="#e1f1fc" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+const ISLAND=`<path d="M-10 640 Q30 600 110 612 Q190 608 236 650 Q262 690 236 742 Q200 800 110 806 Q20 806 -10 770 Z" fill="#9fd0f2"/><path d="M-10 632 Q30 592 110 604 Q190 600 234 642 Q258 682 232 732 Q196 790 110 796 Q20 796 -10 760 Z" fill="#ffffff"/><path d="M30 640 Q80 628 120 634 M160 640 Q190 646 206 662" stroke="#e1f1fc" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+const cloudS=(x,y,k,o=.9)=>`<g transform="translate(${x} ${y}) scale(${k})" opacity="${o}"><path d="M20 50 Q4 50 6 38 Q8 27 22 29 Q24 13 42 14 Q52 3 68 11 Q84 5 91 21 Q111 20 113 36 Q115 50 98 50 Z" fill="#fff"/></g>`;
+function mapBg(w,h,land){return `<defs><linearGradient id="msky" x1="0" y1="0" x2="${land?1:0}" y2="1"><stop offset="0" stop-color="#cfe6ff"/><stop offset=".5" stop-color="#e3e4ff"/><stop offset="1" stop-color="#f1e9ff"/></linearGradient><pattern id="mdots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.6" fill="#ffffff" opacity=".7"/></pattern><radialGradient id="mblob"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+<rect width="${w}" height="${h}" fill="url(#msky)"/><rect width="${w}" height="${h}" fill="url(#mdots)"/>
+<circle cx="${w*.8}" cy="${h*.18}" r="${Math.min(w,h)*.33}" fill="url(#mblob)"/><circle cx="${w*.18}" cy="${h*.52}" r="${Math.min(w,h)*.37}" fill="url(#mblob)"/><circle cx="${w*.82}" cy="${h*.8}" r="${Math.min(w,h)*.3}" fill="url(#mblob)"/>`+
+(land?cloudS(330,12,.7)+cloudS(560,200,.55,.8)+cloudS(20,330,.5,.75)+cloudS(690,30,.5,.7):cloudS(18,40,.8)+cloudS(270,250,.6,.8)+cloudS(10,560,.55,.75)+cloudS(300,500,.5,.7))}
+const isLand=()=>window.innerWidth>window.innerHeight*1.1;
 const STONE=[['#ffd84d','#d9a400'],['#ff8fb0','#d65c84'],['#6fd0ff','#2e9bd6'],['#8be886','#3fa83b'],['#c3a6ff','#8a63f0']];
-function roadGeom(){const P=ROAD,r=58,segs=[];const nrm=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);return[dx/L,dy/L,L]};
+function roadGeom(P,VH){r=58,segs=[];const nrm=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);return[dx/L,dy/L,L]};
   let cur=P[0],d=`M${P[0][0]} ${P[0][1]}`;
   for(let i=1;i<P.length-1;i++){const a=P[i-1],b=P[i],c=P[i+1],[ux,uy,l1]=nrm(a,b),[vx,vy,l2]=nrm(b,c),r1=Math.min(r,l1/2),r2=Math.min(r,l2/2);
     const s=[b[0]-ux*r1,b[1]-uy*r1],e=[b[0]+vx*r2,b[1]+vy*r2];segs.push(['L',cur,s]);segs.push(['Q',s,b,e]);d+=` L${s[0].toFixed(1)} ${s[1].toFixed(1)} Q${b[0]} ${b[1]} ${e[0].toFixed(1)} ${e[1].toFixed(1)}`;cur=e}
@@ -261,19 +270,21 @@ function roadGeom(){const P=ROAD,r=58,segs=[];const nrm=(a,b)=>{const dx=b[0]-a[
     if(g[0]==='L'){x=g[1][0]+(g[2][0]-g[1][0])*t;y=g[1][1]+(g[2][1]-g[1][1])*t}else{const[a,c,b]=[g[1],g[2],g[3]];x=(1-t)*(1-t)*a[0]+2*(1-t)*t*c[0]+t*t*b[0];y=(1-t)*(1-t)*a[1]+2*(1-t)*t*c[1]+t*t*b[1]}pts.push([x,y])}});
   let L=0;const cum=[0];for(let k=1;k<pts.length;k++){L+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);cum.push(L)}
   const at=l=>{let k=cum.findIndex(c=>c>=l);if(k<1)k=1;const t=(l-cum[k-1])/((cum[k]-cum[k-1])||1);return[pts[k-1][0]+(pts[k][0]-pts[k-1][0])*t,pts[k-1][1]+(pts[k][1]-pts[k-1][1])*t]};
-  const stones=[];for(let l=14;l<L;l+=25){const[x,y]=at(l);if(y>-10&&y<810)stones.push({x:+x.toFixed(1),y:+y.toFixed(1),l})}
+  const stones=[];for(let l=14;l<L;l+=25){const[x,y]=at(l);if(y>-10&&y<VH+10&&x>-10&&x<820)stones.push({x:+x.toFixed(1),y:+y.toFixed(1),l})}
   const near=(hx,hy)=>{let best=1e9,bl=0;pts.forEach((p,k)=>{const dd=Math.hypot(p[0]-hx,p[1]-hy);if(dd<best){best=dd;bl=cum[k]}});return bl};
   return{d,stones,near}}
-function renderMap(){const w=$('world');let h=MAPBG+'<defs><linearGradient id="igl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe8fb"/></linearGradient></defs>';
-  const R=roadGeom();
+function renderMap(){const w=$('world'),land=isLand(),VW=land?800:400,VH=land?440:800,T=land?((x,y)=>[800-y,60+x*.9]):((x,y)=>[x,y]);
+  w.setAttribute('viewBox',`0 0 ${VW} ${VH}`);w.classList.toggle('land',land);document.body.classList.toggle('land',land);
+  let h=mapBg(VW,VH,land)+(land?`<g transform="matrix(0 .9 -1 0 800 60)">${ISLAND}</g>`:ISLAND)+'<defs><linearGradient id="igl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe8fb"/></linearGradient></defs>';
+  const R=roadGeom(ROAD.map(p=>T(p[0],p[1])),VH);const HS=HOUSES.map(o=>{const[x,y]=T(o.x,o.y);return{...o,x,y}});
   h+=`<path class="rbase" d="${R.d}" transform="translate(0 9)"/><path class="redge" d="${R.d}"/><path class="road" d="${R.d}"/><path class="rline" d="${R.d}"/>`;
-  const upTo=R.near(HOUSES[0].x,HOUSES[0].y)-6;
+  const upTo=R.near(HS[0].x,HS[0].y)-6;
   R.stones.forEach((st,k)=>{const on=st.l<=upTo,c=on?STONE[k%STONE.length]:['#ffffff','#cbc6ef'];
     h+=`<g class="${on?'st on':'st'}" style="animation-delay:${(k%12)*.12}s"><ellipse cx="${st.x}" cy="${st.y+4}" rx="10.5" ry="6.3" fill="${c[1]}"/><ellipse cx="${st.x}" cy="${st.y}" rx="10.5" ry="6.3" fill="${c[0]}"/><ellipse cx="${st.x-3.5}" cy="${st.y-1.8}" rx="3.6" ry="1.7" fill="#fff" opacity=".65"/></g>`});
   
-  h+=pine(26,668,.9)+pine(40,770,.7);
-  [[355,620],[45,470]].forEach(([x,y],k)=>h+=box(x,y,8,18,k?['#ffd98a','#d98200','#f5a623']:['#9ff3ff','#1593ab','#2cc4d8']));
-  [...HOUSES].reverse().forEach((o,ri)=>{const n=HOUSES.length-ri,g=o.y-12,open=n===1;
+  h+=pine(...T(26,668),.9)+pine(...T(40,770),.7);
+  [[355,620],[45,470]].map(p=>T(p[0],p[1])).forEach(([x,y],k)=>h+=box(x,y,8,18,k?['#ffd98a','#d98200','#f5a623']:['#9ff3ff','#1593ab','#2cc4d8']));
+  [...HS].sort((a,b)=>a.y-b.y).forEach(o=>{const n=HOUSES.indexOf(HOUSES.find(q=>q.label===o.label))+1,g=o.y-12,open=n===1;
     h+=`<g class="bld ${open?'on':'locked'}" data-n="${n}" ${open?'role="button" tabindex="0"':''} aria-label="Casa ${n}, ${open?'el abecedario':'pronto'}">`+
       box(o.x,o.y,64,12,o.plat||['#5146b8','#2f2878','#3c338f'],'plat').replace('class="plat"','class="plat" stroke="'+(o.plat?'#ffffff':'#f5c84c')+'" stroke-width="3"')+
       `<g class="top">${o.draw(o.x,g)}</g>`+
@@ -281,11 +292,13 @@ function renderMap(){const w=$('world');let h=MAPBG+'<defs><linearGradient id="i
       (open&&S.done?`<polygon points="${[0,1,2,3,4,5,6,7,8,9].map(i=>{const r=i%2?6:14,t=-Math.PI/2+i*Math.PI/5;return(o.x+56+r*Math.cos(t)).toFixed(1)+','+(o.y-34+r*Math.sin(t)).toFixed(1)}).join(' ')}" fill="#ffe066" stroke="#c98a00" stroke-width="2"/>`:'')+
       (!open?`<g transform="translate(${o.x+50} ${o.y-40})"><circle r="15" fill="#fff"/><rect x="-7" y="-2" width="14" height="11" rx="2" fill="#4a3fae"/><path d="M-4 -2v-4a4 4 0 0 1 8 0v4" fill="none" stroke="#4a3fae" stroke-width="2.5"/></g>`:'')+
       `</g>`});
-  h+=snowfall(20,220,600,790,16);
+  {const[hx,hy]=T(118,690);h+=snowfall(hx-100,hx+100,hy-90,hy+100,16)}
   w.innerHTML=h}
 $('world').addEventListener('click',e=>{const b=e.target.closest('.bld');if(!b)return;if(b.dataset.n==='1')openGame();else{sfx('bad',.4);say('Esta casa todavía está cerrada')}});
 $('world').addEventListener('keydown',e=>{const b=e.target.closest('.bld');if(b&&b.dataset.n==='1'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openGame()}});
 renderMap();
+let lastLand=isLand();window.addEventListener('resize',()=>{if(isLand()!==lastLand){lastLand=isLand();renderMap()}});
+(function(){try{const O=window.capacitorScreenOrientation&&window.capacitorScreenOrientation.ScreenOrientation;if(!O||!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))return;const tablet=Math.min(screen.width,screen.height)>=600;tablet?O.unlock():O.lock({orientation:'portrait'})}catch(e){}})();
 window.APP={L,N,S,save,say,sfx,hush,unlock:actx};
 }
 </script>

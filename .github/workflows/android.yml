@@ -56,10 +56,6 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Ajustes de la app (vertical, pantalla completa)
-        run: |
-          sed -i 's|<activity|<activity android:screenOrientation="portrait"|' android/app/src/main/AndroidManifest.xml
-
       - name: Compilar APK
         working-directory: android
         run: |

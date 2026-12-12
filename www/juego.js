@@ -128,27 +128,35 @@ window.Juego = (() => {
     if (!sc || !sc.tiles) return;
     const W = window.innerWidth, H = window.innerHeight;
     sc.W = W; sc.H = H;
-    const top = headerBottom() + 4, pad = 12;
-    const cols = W < 520 ? 7 : 9, rows = Math.ceil(N / cols), gap = W < 400 ? 6 : 8, rgap = gap + 8;
-    let ph = Math.max(84, Math.min(140, H * .15));
-    let s = Math.floor(Math.min(60, (W - 2 * pad - 20 - (cols - 1) * gap) / cols));
-    const bottomSafe = 14;
-    let boardTop, bh, trayTop, need, tc;
-    for (let k = 0; k < 20; k++) {
-      boardTop = top + ph + 14;
+    const top = headerBottom() + 4, pad = 12, bottomSafe = 14;
+    const land = W > H * 1.1, big = Math.min(W, H) >= 600;
+    sc.land = land;
+    const cols = land ? 9 : (W < 520 ? 7 : 9), rows = Math.ceil(N / cols);
+    const gap = W < 400 ? 6 : big ? 10 : 8, rgap = gap + 8, smax = big ? 104 : 60;
+    let ph, s, boardTop, bh, trayTop, need, tc, left = 0, rx = pad, rw = W - 2 * pad;
+    if (land) {
+      left = Math.min(360, W * .3); rx = pad + left + 16; rw = W - rx - pad;
+      ph = Math.min(big ? 230 : 140, (H - top) * .42, left * .72);
+      s = Math.floor(Math.min(smax, (rw - 20 - (cols - 1) * gap) / cols));
+    } else {
+      ph = Math.max(84, Math.min(big ? 210 : 140, H * (big ? .17 : .15)));
+      s = Math.floor(Math.min(smax, (W - 2 * pad - 20 - (cols - 1) * gap) / cols));
+    }
+    for (let k = 0; k < 40; k++) {
+      boardTop = land ? top + 6 : top + ph + 14;
       bh = rows * s + (rows - 1) * rgap + 20;
       trayTop = boardTop + bh + 26;
-      tc = Math.max(2, Math.floor((W - 2 * pad) / (s + 12)));
+      tc = Math.max(2, Math.floor(rw / (s + 12)));
       need = Math.ceil(N / tc) * (s + 12) + 24;
       if (H - bottomSafe - trayTop >= need || s <= 34) break;
-      if (ph > 84) ph -= 8; else s -= 2;
+      if (!land && ph > 84 && ph > s * 1.6) ph -= 8; else s -= 2;
     }
     sc.s = s; sc.cols = cols;
     const bw = cols * s + (cols - 1) * gap;
-    const bx = (W - bw) / 2, by = boardTop + 10;
+    const bx = rx + (rw - bw) / 2, by = boardTop + 10;
     sc.slotXY = i => [bx + (i % cols) * (s + gap) + s / 2, by + Math.floor(i / cols) * (s + rgap) + s / 2];
     sc.board = { x: bx - 10, y: boardTop, w: bw + 20, h: bh };
-    sc.tray = { x: pad, y: trayTop + 8, w: W - 2 * pad, h: Math.max(120, H - bottomSafe - trayTop - 8) };
+    sc.tray = { x: rx, y: trayTop + 8, w: rw, h: Math.max(120, H - bottomSafe - trayTop - 8) };
 
     // fondo
     sc.mount.setPosition(0, trayTop + 10).setDisplaySize(W, Math.min(240, trayTop - top));
@@ -162,10 +170,18 @@ window.Juego = (() => {
     sc.slots.forEach((im, i) => { const [x, y] = sc.slotXY(i); im.setPosition(x, y).setDisplaySize(s, s) });
 
     // pingüino y globo
-    sc.p.c.setPosition(pad + ph * .46, top + ph / 2 + 2).setScale(ph / 260);
+    let bx0, by0, bw0, bh0;
+    if (land) {
+      sc.p.c.setPosition(pad + left / 2, top + ph / 2 + 10).setScale(ph / 260);
+      bw0 = left - 4; bh0 = Math.min(big ? 150 : 110, (H - top) * .26);
+      bx0 = pad; by0 = top + ph + 34; sc.tail = 'up';
+    } else {
+      sc.p.c.setPosition(pad + ph * .46, top + ph / 2 + 2).setScale(ph / 260);
+      bx0 = pad + ph * .98; bw0 = W - bx0 - pad; bh0 = Math.min(ph * .78, big ? 140 : 96);
+      by0 = top + ph * .5 - bh0 / 2 - 4; sc.tail = 'left';
+    }
     sc.p.c.baseY = sc.p.c.y;
-    const bx0 = pad + ph * .98, bw0 = W - bx0 - pad, bh0 = Math.min(ph * .78, 96);
-    sc.bub.setPosition(bx0, top + ph * .5 - bh0 / 2 - 4);
+    sc.bub.setPosition(bx0, by0);
     sc.bubW = bw0; sc.bubH = bh0;
     sc.bub.input.hitArea.setTo(0, 0, bw0, bh0);
     drawBubble();
@@ -197,15 +213,15 @@ window.Juego = (() => {
     g.clear();
     g.fillStyle(0x1d2a44, .12).fillRoundedRect(3, 5, w, h, 20);
     g.fillStyle(0xffffff, 1).fillRoundedRect(0, 0, w, h, 20);
-    g.fillTriangle(2, h * .45, -16, h * .62, 6, h * .7);
+    if (sc.tail === 'up') g.fillTriangle(w * .38, 2, w * .5, -20, w * .6, 2); else g.fillTriangle(2, h * .45, -16, h * .62, 6, h * .7);
     g.lineStyle(3, 0xbfd6f2, 1).strokeRoundedRect(0, 0, w, h, 20);
-    const sp = showSpk ? Math.min(52, h * .72) : 0;
+    const sp = showSpk ? Math.min(76, h * .62) : 0;
     sc.spk.setVisible(showSpk).setDisplaySize(sp, sp).setPosition(14 + sp / 2, h / 2);
     const hasL = !!sc.bubL.text;
     sc.bubL.setFontSize(Math.round(h * .5)).setPosition(w - 18 - h * .25, h / 2).setVisible(hasL);
     const tx = 14 + (sp ? sp + 10 : 4);
     sc.bubT.setPosition(tx, h / 2).setWordWrapWidth(w - tx - 12 - (hasL ? h * .6 : 0));
-    let fs = Math.max(16, Math.min(24, Math.round(h * .27)));
+    let fs = Math.max(16, Math.min(34, Math.round(h * .27)));
     sc.bubT.setFontSize(fs);
     while (sc.bubT.height > h - 10 && fs > 13) sc.bubT.setFontSize(--fs);
   }
