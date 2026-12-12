@@ -20,3 +20,4 @@ App para que una niña aprenda a leer en español.
 - Pingüino, iglú, bloques de hielo y paisaje del juego: dibujo original en SVG.
 - Motor del juego: [Phaser](https://phaser.io) (MIT).
 - Sonido de celebración al acertar: compuesto con [ZzFX](https://github.com/KilledByAPixel/ZzFX) de Frank Force (MIT); el script está en `scripts/sonido-celebracion.mjs`.
+- Niños celebrando ("Kids Yay Cheer"): [Sonilo](https://sonilo.com/royalty-free-sound-effects/crowds/kids-yay-cheer), libre para uso comercial sin atribución; recortado y con desvanecimiento.

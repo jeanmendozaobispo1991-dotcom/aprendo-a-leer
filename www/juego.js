@@ -389,10 +389,10 @@ window.Juego = (() => {
     sc.input.setDraggable(t.c, false);
     place(t, true, 380);
     sc.time.delayedCall(300, () => { t.chk.setVisible(true); const [x, y] = sc.slotXY(t.i); starBurst(x, y, 12); drawRail() });
-    APP.sfx('cheer', .75); sc.time.delayedCall(550, () => APP.say(t.nm)); happy();
+    APP.sfx('cheer', .75); sc.time.delayedCall(250, () => APP.sfx('kids', .55, .97 + Math.random() * .08)); sc.time.delayedCall(1500, () => APP.say(t.nm)); happy();
     sc.next++; sc.phase = 'wait'; drawGlow();
     if (sc.next === N) sc.time.delayedCall(900, finish);
-    else { say(['¡Muy bien!', '¡Eso es!', '¡Genial!', '¡Bien hecho!'][Math.floor(Math.random() * 4)]); sc.time.delayedCall(1300, ask) }
+    else { say(['¡Muy bien!', '¡Eso es!', '¡Genial!', '¡Bien hecho!'][Math.floor(Math.random() * 4)]); sc.time.delayedCall(2400, ask) }
   }
   function wrong(t, x, y) {
     armHint();
