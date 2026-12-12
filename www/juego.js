@@ -303,6 +303,7 @@ window.Juego = (() => {
   // ---------- Juego ----------
   function down(t) {
     APP.unlock && APP.unlock();
+    if (t.bouncing) { stopBounce(t, false); sc.tweens.add({ targets: t.c, scale: 1.12, duration: 100, yoyo: true }) }
     t.dragged = false;
     if (sc.phase === 'wake') {
       if (t.state === 'frozen') {
@@ -338,9 +339,39 @@ window.Juego = (() => {
       sc.time.delayedCall(1900, ask);
     });
   }
+  // ---------- Pista: la letra que sigue rebota de un lado a otro ----------
+  const WAIT_MS = 10000;
+  function armHint() { if (sc.hintTimer) sc.hintTimer.remove(false); sc.hintTimer = sc.time.delayedCall(WAIT_MS, () => { if (sc.phase === 'play') startBounce(sc.tiles[sc.next], true) }) }
+  function startBounce(t, remind) {
+    if (!t || t.state !== 'loose' || t.bouncing) return;
+    t.bouncing = true; t.dir = 1; t.c.setDepth(25);
+    if (t.c.input) t.c.input.hitArea.setTo(-sc.s * .35, -sc.s * .6, sc.s * 1.7, sc.s * 1.9);
+    if (remind) { APP.say('Busca la letra ' + t.nm); talk(1100); pointAt() }
+    hop(t);
+  }
+  function hop(t) {
+    if (!t.bouncing || t.state !== 'loose') return;
+    const s = sc.s, [hx, hy] = trayXY(t), r = sc.tray;
+    t.dir = -t.dir;
+    const tx = Math.max(r.x + s / 2, Math.min(r.x + r.w - s / 2, hx + t.dir * s * .55));
+    sc.tweens.add({ targets: t.c, x: tx, angle: t.dir * 10, duration: 440, ease: 'Sine.inOut' });
+    sc.tweens.add({ targets: t.c, y: hy - s * .95, duration: 220, ease: 'Quad.out', yoyo: true, onComplete: () => {
+      if (!t.bouncing) return;
+      APP.boing();
+      sc.tweens.add({ targets: t.c, scaleY: .78, scaleX: 1.18, duration: 70, yoyo: true, ease: 'Quad.out', onComplete: () => { t.c.setScale(1); t.resting = true; sc.time.delayedCall(420, () => { t.resting = false; hop(t) }) } });
+    } });
+  }
+  function stopBounce(t, goHome = true) {
+    if (!t || !t.bouncing) return;
+    t.bouncing = false; sc.tweens.killTweensOf(t.c); t.c.setScale(1); t.c.angle = 0; t.c.setDepth(10);
+    if (t.c.input) t.c.input.hitArea.setTo(0, 0, sc.s, sc.s);
+    if (goHome && t.state === 'loose') place(t, true, 300);
+  }
+
   function ask() {
     sc.phase = 'play'; sc.misses = 0;
-    sc.tiles.forEach(t => { if (t.hint) { t.hint.stop(); t.hint = null; t.c.angle = t.state === 'loose' ? t.c.angle : 0 } });
+    sc.tiles.forEach(t => stopBounce(t));
+    armHint();
     say('Busca la letra', APP.S.showHint ? L[sc.next][0] : '');
     APP.say('Busca la letra ' + L[sc.next][1]); talk(1200); pointAt(); drawGlow();
     sc.tiles.forEach(t => { if (t.state === 'loose' && t.c.input) sc.input.setDraggable(t.c, true) });
@@ -349,11 +380,12 @@ window.Juego = (() => {
     sc.tweens.add({ targets: t.c, scale: 1, duration: 120 });
     t.c.setDepth(10);
     const b = sc.board, x = p.worldX, y = p.worldY, inB = x > b.x - 20 && x < b.x + b.w + 20 && y > b.y - 20 && y < b.y + b.h + 20;
-    if (!inB) { t.state = 'loose'; place(t); APP.sfx('back', .3); return }
+    if (!inB) { t.state = 'loose'; place(t); APP.sfx('back', .3); if (t.i === sc.next) armHint(); return }
     if (t.i === sc.next) right(t); else wrong(t, x, y);
   }
   function right(t) {
-    t.state = 'placed'; t.c.angle = 0; if (t.hint) { t.hint.stop(); t.hint = null }
+    stopBounce(t, false); if (sc.hintTimer) sc.hintTimer.remove(false);
+    t.state = 'placed'; t.c.angle = 0;
     sc.input.setDraggable(t.c, false);
     place(t, true, 380);
     sc.time.delayedCall(300, () => { t.chk.setVisible(true); const [x, y] = sc.slotXY(t.i); starBurst(x, y, 12); drawRail() });
@@ -363,15 +395,13 @@ window.Juego = (() => {
     else { say(['¡Muy bien!', '¡Eso es!', '¡Genial!', '¡Bien hecho!'][Math.floor(Math.random() * 4)]); sc.time.delayedCall(1300, ask) }
   }
   function wrong(t, x, y) {
+    armHint();
     const k = L[sc.next][0]; APP.S.errors[k] = (APP.S.errors[k] || 0) + 1; APP.save(); sc.misses++;
     const [x1, y1] = sc.slotXY(sc.next - 1);
     badLine(x1, y1, x, y); APP.sfx('bad', .5); think();
     sc.tweens.add({ targets: t.c, angle: { from: -14, to: 14 }, duration: 70, yoyo: true, repeat: 2, onComplete: () => t.c.angle = 0 });
     sc.time.delayedCall(280, () => { t.state = 'loose'; place(t); APP.sfx('back', .4); APP.say('Esa es la ' + t.nm); say('Esa es la ' + t.ch + '. ¡Intenta otra vez!') });
-    if (sc.misses >= 3) {
-      const tg = sc.tiles[sc.next];
-      if (!tg.hint) tg.hint = sc.tweens.add({ targets: tg.c, angle: { from: -9, to: 9 }, scale: { from: 1, to: 1.1 }, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-    }
+    if (sc.misses >= 3) startBounce(sc.tiles[sc.next], false);
   }
   function finish() {
     sc.phase = 'done'; APP.S.done = true; APP.save(); drawGlow();
@@ -397,14 +427,14 @@ window.Juego = (() => {
 
   function reset() {
     readTok++;
-    sc.tweens.killAll(); sc.time.removeAllEvents();
+    sc.tweens.killAll(); sc.time.removeAllEvents(); sc.hintTimer = null;
     sc.phase = 'wake'; sc.awake = 0; sc.next = 0; sc.misses = 0;
     sc.p.c.angle = 0; sc.p.eyes.setVisible(true); sc.p.happy.setVisible(false); sc.p.wingL.angle = 0; sc.p.wingR.angle = 0;
     sc.tweens.add({ targets: sc.p.body, scaleY: { from: 1 / R, to: .975 / R }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     const blink = () => { if (!sc) return; sc.tweens.add({ targets: sc.p.eyes, scaleY: .08 / R, duration: 80, yoyo: true }); sc.time.delayedCall(2200 + Math.random() * 2800, blink) };
     sc.time.delayedCall(1500, blink);
     sc.tiles.forEach(t => {
-      t.state = 'frozen'; t.hint = null; t.c.angle = 0; t.c.setScale(1).setDepth(10);
+      t.state = 'frozen'; t.bouncing = false; t.c.angle = 0; t.c.setScale(1).setDepth(10);
       t.img.setTexture('ice'); t.txt.setColor('#5aa6cf').setAlpha(.8).setShadow(0, 0, 'rgba(0,0,0,0)', 0);
       t.chk.setVisible(false);
       if (!t.c.input) t.c.setInteractive({ useHandCursor: true });

@@ -149,7 +149,7 @@ select{font:inherit;font-size:16px;min-height:44px;width:100%;border-radius:12px
       <select id="voiceSel" aria-label="Voz en español"></select>
       <p id="voiceNote"></p>
     </div>
-    <p>Después de tres intentos fallidos, la letra correcta se mueve un poquito como pista.</p>
+    <p>Si tarda más de 10 segundos en encontrar la letra, o se equivoca tres veces, la letra que busca empieza a rebotar con un sonido de resorte. Deja de rebotar cuando la toca.</p>
     <div class="row" style="justify-content:flex-start">
       <button class="btn" id="closeP">Listo</button>
       <button class="btn alt" id="resetP">Borrar progreso</button>
@@ -201,6 +201,11 @@ function sload(n){if(!(n in sbuf))sbuf[n]=fetch('kenney/sfx/'+n+'.mp3').then(r=>
 function sfx(kind,vol=.7,rate=1){const a=SFX[kind],n=a[Math.floor(Math.random()*a.length)];actx();
   sload(n).then(buf=>{if(!buf||!ac){plin(kind==='bad'?210:kind==='back'?330:660+Math.random()*300,.25,.15);return}
     const src=ac.createBufferSource(),g=ac.createGain();src.buffer=buf;src.playbackRate.value=rate;g.gain.value=vol;src.connect(g).connect(ac.destination);src.start()})}
+function boing(){try{actx();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();
+  o.type='triangle';o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(520,t+.16);o.frequency.exponentialRampToValueAtTime(300,t+.42);
+  l.frequency.value=22;lg.gain.setValueAtTime(40,t);lg.gain.exponentialRampToValueAtTime(1,t+.42);l.connect(lg).connect(o.frequency);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.32,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.45);
+  o.connect(g).connect(ac.destination);o.start(t);l.start(t);o.stop(t+.5);l.stop(t+.5)}catch(e){}}
 function preload(){Object.values(SFX).flat().forEach(sload);fetch('frases.json').then(r=>r.json()).then(F=>F.forEach(f=>clip(slug(f.t)))).catch(()=>{})}
 function hush(){sayTok++;clearTimeout(sayTimer);if(cur){try{cur.onended=null;cur.stop()}catch(e){}cur=null}try{speechSynthesis.cancel()}catch(e){}try{const T=NT();T&&T.stop()}catch(e){}}
 function say(text,cb){hush();const tok=sayTok;actx();
@@ -299,7 +304,7 @@ $('world').addEventListener('keydown',e=>{const b=e.target.closest('.bld');if(b&
 renderMap();
 let lastLand=isLand();window.addEventListener('resize',()=>{if(isLand()!==lastLand){lastLand=isLand();renderMap()}});
 (function(){try{const O=window.capacitorScreenOrientation&&window.capacitorScreenOrientation.ScreenOrientation;if(!O||!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))return;const tablet=Math.min(screen.width,screen.height)>=600;tablet?O.unlock():O.lock({orientation:'portrait'})}catch(e){}})();
-window.APP={L,N,S,save,say,sfx,hush,unlock:actx};
+window.APP={L,N,S,save,say,sfx,hush,boing,unlock:actx};
 }
 </script>
 <script src="vendor/phaser.min.js"></script>
