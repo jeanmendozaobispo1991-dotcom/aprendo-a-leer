@@ -34,6 +34,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #map{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:calc(18px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));gap:12px}
 .mtop{width:min(520px,100%);display:flex;justify-content:space-between;align-items:center;gap:12px}
 .mtop h1{font-size:clamp(32px,7vw,46px)}
+.mtop .btn{white-space:nowrap}
 .mtop p{margin:4px 0 0;color:var(--soft)}
 #world{width:min(520px,100%);height:auto;display:block;border-radius:28px;background:linear-gradient(180deg,var(--g1),var(--g2));box-shadow:0 10px 0 var(--g3)}
 .redge{fill:none;stroke:#f5c84c;stroke-width:60;stroke-linejoin:round;stroke-linecap:round}
@@ -43,6 +44,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .bld.on .top{animation:bob 2.4s ease-in-out infinite}
 .bld.locked{cursor:default}.bld.locked .top{filter:saturate(.2) brightness(.95);opacity:.75}
 @keyframes bob{50%{transform:translateY(-7px)}}
+.peng .wave{transform-box:fill-box;transform-origin:0 100%;animation:wave 1.6s ease-in-out infinite}@keyframes wave{0%,60%,100%{transform:rotate(0)}70%,90%{transform:rotate(-25deg)}80%{transform:rotate(10deg)}}
 .pill{fill:var(--card)}.ptx{fill:var(--ink);font:600 15px Fredoka,system-ui,sans-serif}
 </style>
 <section id="map">
@@ -226,27 +228,44 @@ const faceL=(cx,cy,a,h)=>`matrix(1,.5,0,1,${cx-a/2},${(2*cy-h)/2+a/4})`;
 function cube(cx,cy,a,h,c,ch,col,fs){return box(cx,cy,a,h,c)+`<text transform="${faceL(cx,cy,a,h)}" text-anchor="middle" dominant-baseline="central" font-family="Fredoka,sans-serif" font-weight="700" font-size="${fs}" fill="${col}">${ch}</text>`}
 const ROAD=[[10,850],[330,690],[70,560],[330,430],[70,300],[330,170],[110,40]];
 const HOUSES=[
- {x:118,y:690,label:'1 · Abecedario',draw:(x,g)=>box(x,g,44,30,['#ff9fe0','#b52f95','#dc48c4'])+cube(x-16,g-26,19,30,['#ffd98a','#d98200','#f5a623'],'A','#fff',22)+cube(x+16,g-26,19,30,['#9ff3ff','#1593ab','#2cc4d8'],'B','#fff',22)+cube(x,g-58,19,30,['#d4c4ff','#6a45d8','#8b5cf6'],'C','#fff',22)},
+ {x:118,y:690,label:'1 · Abecedario',plat:['#f1f9ff','#b3d4f2','#cde5fa'],draw:(x,g)=>`<g transform="translate(${x} ${g}) scale(1.22) translate(${-x} ${-g})">${igloo(x,g)}</g>`},
  {x:282,y:560,label:'2 · Palabras',draw:(x,g)=>box(x,g,44,36,['#8ff2ff','#17a0b6','#2cc4d8'])+`<g opacity=".92">${cube(x,g-36,28,46,['#f2fdff','#a6e3f5','#c9f2fc'],'m','#3e9cc0',30)}</g><path d="M${x+14} ${g-104}l0 22M${x+3} ${g-98}l22 10M${x+25} ${g-98}l-22 10" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`},
  {x:118,y:430,label:'3 · Escucha',draw:(x,g)=>box(x,g,44,32,['#ffb0dc','#c03a88','#e3549f'])+box(x,g-32,28,54,['#6b6aa8','#2b2b52','#3b3b6b'])+`<g transform="${faceL(x,g-32,28,54)}"><circle r="11" fill="#ff6fb5"/><circle r="5" fill="#2b2b52"/></g><path d="M${x-40} ${g-80}q-9 10 0 20M${x-50} ${g-86}q-14 16 0 32" fill="none" stroke="#b8ef4a" stroke-width="4" stroke-linecap="round"/>`},
  {x:282,y:300,label:'4 · Reto',draw:(x,g)=>box(x,g,44,32,['#ffdc8f','#cf7f00','#f2a51a'])+box(x,g-32,20,52,['#c9b6ff','#5a37c9','#7c5ce6'])+`<polygon points="${[0,1,2,3,4,5,6,7,8,9].map(i=>{const r=i%2?10:24,t=-Math.PI/2+i*Math.PI/5;return[(x+r*Math.cos(t)).toFixed(1),(g-122+r*Math.sin(t)).toFixed(1)]}).map(p=>p.join(',')).join(' ')}" fill="#ffe066" stroke="#c98a00" stroke-width="2.5" stroke-linejoin="round"/>`}
 ];
+function pine(x,y,k=1){return `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-2.5" y="-14" width="5" height="14" rx="2" fill="#8a5a33"/><path d="M0 -62 L18 -36 H9 L22 -16 H-22 L-9 -36 H-18 Z" fill="#2f9e6a"/><path d="M0 -62 L8 -50 Q0 -53 -8 -50 Z M-9 -36 Q0 -40 9 -36 L13 -31 Q0 -35 -13 -31 Z M-22 -16 Q0 -21 22 -16 L20 -14 H-20 Z" fill="#fff"/></g>`}
+function miniPeng(x,y){return `<g class="peng" transform="translate(${x} ${y})"><ellipse cx="-5" cy="1" rx="5" ry="2.2" fill="#ff9d2e"/><ellipse cx="5" cy="1" rx="5" ry="2.2" fill="#ff9d2e"/><ellipse cx="0" cy="-14" rx="11" ry="15" fill="#23315e"/><ellipse cx="0" cy="-10" rx="7.5" ry="10" fill="#fff"/><circle cx="-3" cy="-20" r="4.5" fill="#fff"/><circle cx="3" cy="-20" r="4.5" fill="#fff"/><circle cx="-3" cy="-19.5" r="1.8" fill="#1b2340"/><circle cx="3" cy="-19.5" r="1.8" fill="#1b2340"/><path d="M-2 -16 L2 -16 L0 -13 Z" fill="#ff9d2e"/><path d="M-10 -24 Q0 -36 10 -24 Q0 -27 -10 -24Z" fill="#3fb6e8"/><circle cx="0" cy="-31" r="2.6" fill="#fff"/><path d="M-9 -12 Q0 -8 9 -12 L9 -9 Q0 -5 -9 -9Z" fill="#ff6b5b"/><path class="wave" d="M10 -16 Q19 -22 18 -30 Q14 -24 9 -21Z" fill="#1b2650"/></g>`}
+function igloo(x,g){const ice=['#f4fcff','#8fcdee','#bfe6fa'];
+  return `<ellipse cx="${x-4}" cy="${g+4}" rx="48" ry="15" fill="#cfe6fa"/>
+  <path d="M${x-40} ${g} A40 46 0 0 1 ${x+40} ${g} Z" fill="url(#igl)"/>
+  <path d="M${x-38} ${g-13} Q${x} ${g-21} ${x+38} ${g-13} M${x-31} ${g-29} Q${x} ${g-37} ${x+31} ${g-29} M${x-17} ${g-40} Q${x} ${g-45} ${x+17} ${g-40}" fill="none" stroke="#a9d6f2" stroke-width="2.5"/>
+  <path d="M${x-14} ${g-1} l2 -12 M${x+12} ${g-2} l-1 -12 M${x-24} ${g-16} l3 -12 M${x+4} ${g-19} l1 -12 M${x+26} ${g-16} l-3 -12 M${x-8} ${g-32} l2 -9 M${x+14} ${g-31} l-1 -9" stroke="#a9d6f2" stroke-width="2.5"/>
+  <path d="M${x-32} ${g+12} L${x-32} ${g-6} A13 13 0 0 1 ${x-6} ${g-6} L${x-6} ${g+12} Z" fill="#eaf6ff" stroke="#a9d6f2" stroke-width="2"/>
+  <path d="M${x-27} ${g+11} L${x-27} ${g-4} A8 8 0 0 1 ${x-11} ${g-4} L${x-11} ${g+11} Z" fill="#2b4a7a"/>
+  <path d="M${x-30} ${g-30} Q${x-20} ${g-44} ${x-4} ${g-46}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+  ${cube(x+30,g+16,10,18,ice,'A','#3e9cc0',13)}${cube(x+48,g+6,10,18,ice,'B','#3e9cc0',13)}${cube(x+39,g-6,10,18,ice,'C','#3e9cc0',13)}
+  ${miniPeng(x-50,g+16)}`}
+function snowfall(x0,x1,y0,y1,n){let h='';for(let i=0;i<n;i++){const x=x0+Math.random()*(x1-x0),r=1.4+Math.random()*2,d=(3+Math.random()*4).toFixed(1),b=(-Math.random()*6).toFixed(1);
+  h+=`<circle cx="${x.toFixed(1)}" cy="${y0}" r="${r.toFixed(1)}" fill="#fff" opacity=".9"><animate attributeName="cy" from="${y0}" to="${y1}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="cx" values="${x.toFixed(1)};${(x+6).toFixed(1)};${x.toFixed(1)}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/></circle>`}return h}
 function tree(x,y){return `<rect x="${x-2}" y="${y-16}" width="4" height="16" rx="2" fill="#7a4b2a"/><circle cx="${x}" cy="${y-22}" r="11" fill="#5fcf8a"/><circle cx="${x-3}" cy="${y-25}" r="4" fill="#9cf0b8"/>`}
-function renderMap(){const w=$('world');let h='';
+function renderMap(){const w=$('world');let h='<defs><linearGradient id="igl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe8fb"/></linearGradient></defs>';
+  h+=`<ellipse cx="112" cy="712" rx="112" ry="64" fill="#fff" opacity=".6"/>`;
   const d='M'+ROAD.map(p=>p.join(' ')).join(' L');
   h+=`<path class="redge" d="${d}"/><path class="road" d="${d}"/>`;
   for(let i=0;i<ROAD.length-1;i++){const[a,b]=[ROAD[i],ROAD[i+1]],ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
     h+=`<polyline class="chev" points="-7,-11 5,0 -7,11" transform="translate(${mx} ${my}) rotate(${ang})"/>`}
-  [[24,650],[372,470],[26,380],[376,230],[372,780],[36,200],[230,40]].forEach(([x,y])=>h+=tree(x,y));
+  [[372,470],[26,380],[376,230],[372,780],[36,200],[230,40]].forEach(([x,y])=>h+=tree(x,y));
+  h+=pine(26,668,.9)+pine(40,770,.7);
   [[355,620],[45,470]].forEach(([x,y],k)=>h+=box(x,y,8,18,k?['#ffd98a','#d98200','#f5a623']:['#9ff3ff','#1593ab','#2cc4d8']));
   [...HOUSES].reverse().forEach((o,ri)=>{const n=HOUSES.length-ri,g=o.y-12,open=n===1;
     h+=`<g class="bld ${open?'on':'locked'}" data-n="${n}" ${open?'role="button" tabindex="0"':''} aria-label="Casa ${n}, ${open?'el abecedario':'pronto'}">`+
-      box(o.x,o.y,64,12,['#5146b8','#2f2878','#3c338f'],'plat').replace('class="plat"','class="plat" stroke="#f5c84c" stroke-width="3"')+
+      box(o.x,o.y,64,12,o.plat||['#5146b8','#2f2878','#3c338f'],'plat').replace('class="plat"','class="plat" stroke="'+(o.plat?'#ffffff':'#f5c84c')+'" stroke-width="3"')+
       `<g class="top">${o.draw(o.x,g)}</g>`+
       `<rect class="pill" x="${o.x-62}" y="${o.y+48}" width="124" height="28" rx="14"/><text class="ptx" x="${o.x}" y="${o.y+67}" text-anchor="middle">${open?o.label:n+' · Pronto'}</text>`+
       (open&&S.done?`<polygon points="${[0,1,2,3,4,5,6,7,8,9].map(i=>{const r=i%2?6:14,t=-Math.PI/2+i*Math.PI/5;return(o.x+56+r*Math.cos(t)).toFixed(1)+','+(o.y-34+r*Math.sin(t)).toFixed(1)}).join(' ')}" fill="#ffe066" stroke="#c98a00" stroke-width="2"/>`:'')+
       (!open?`<g transform="translate(${o.x+50} ${o.y-40})"><circle r="15" fill="#fff"/><rect x="-7" y="-2" width="14" height="11" rx="2" fill="#4a3fae"/><path d="M-4 -2v-4a4 4 0 0 1 8 0v4" fill="none" stroke="#4a3fae" stroke-width="2.5"/></g>`:'')+
       `</g>`});
+  h+=snowfall(20,220,600,790,16);
   w.innerHTML=h}
 $('world').addEventListener('click',e=>{const b=e.target.closest('.bld');if(!b)return;if(b.dataset.n==='1')openGame();else{sfx('bad',.4);say('Esta casa todavía está cerrada')}});
 $('world').addEventListener('keydown',e=>{const b=e.target.closest('.bld');if(b&&b.dataset.n==='1'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openGame()}});
