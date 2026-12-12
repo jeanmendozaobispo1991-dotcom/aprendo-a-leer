@@ -26,6 +26,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
+          cache-dependency-path: package-lock.json
 
       - name: Aceptar licencias del SDK de Android
         run: |
@@ -62,7 +64,7 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon || (sleep 60 && ./gradlew assembleDebug --no-daemon)
 
       - name: Renombrar APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk "aprendo-a-leer-${{ github.run_number }}.apk"
