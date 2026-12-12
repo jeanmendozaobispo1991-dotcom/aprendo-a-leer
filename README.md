@@ -19,3 +19,4 @@ App para que una niña aprenda a leer en español.
 - Mapa: fondo neutro y zona polar de la Casa 1, dibujo original en SVG.
 - Pingüino, iglú, bloques de hielo y paisaje del juego: dibujo original en SVG.
 - Motor del juego: [Phaser](https://phaser.io) (MIT).
+- Sonido de celebración al acertar: compuesto con [ZzFX](https://github.com/KilledByAPixel/ZzFX) de Frank Force (MIT); el script está en `scripts/sonido-celebracion.mjs`.

@@ -195,7 +195,7 @@ const slug=t=>t.toLowerCase().replace(/ñ/g,'ny').normalize('NFD').replace(/[\u0
 const clips={};let cur=null,sayTok=0;
 function actx(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
 function clip(k){if(!(k in clips))clips[k]=fetch('audio/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>actx().decodeAudioData(b)).catch(()=>null);return clips[k]}
-const SFX={wake:['glass_001','glass_002','glass_003','glass_005','glass_006'],ok:['confirmation_001'],bad:['error_006'],back:['drop_002'],grab:['select_002'],mix:['pluck_001','pluck_002'],win:['confirmation_004'],tada:['maximize_004']};
+const SFX={wake:['glass_001','glass_002','glass_003','glass_005','glass_006'],ok:['confirmation_001'],bad:['error_006'],back:['drop_002'],grab:['select_002'],mix:['pluck_001','pluck_002'],win:['confirmation_004'],tada:['maximize_004'],cheer:['celebra_1','celebra_2','celebra_3']};
 const sbuf={};
 function sload(n){if(!(n in sbuf))sbuf[n]=fetch('kenney/sfx/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>actx().decodeAudioData(b)).catch(()=>null);return sbuf[n]}
 function sfx(kind,vol=.7,rate=1){const a=SFX[kind],n=a[Math.floor(Math.random()*a.length)];actx();

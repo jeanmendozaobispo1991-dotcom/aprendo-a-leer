@@ -389,7 +389,7 @@ window.Juego = (() => {
     sc.input.setDraggable(t.c, false);
     place(t, true, 380);
     sc.time.delayedCall(300, () => { t.chk.setVisible(true); const [x, y] = sc.slotXY(t.i); starBurst(x, y, 12); drawRail() });
-    APP.sfx('ok', .7); APP.say(t.nm); happy();
+    APP.sfx('cheer', .75); sc.time.delayedCall(550, () => APP.say(t.nm)); happy();
     sc.next++; sc.phase = 'wait'; drawGlow();
     if (sc.next === N) sc.time.delayedCall(900, finish);
     else { say(['¡Muy bien!', '¡Eso es!', '¡Genial!', '¡Bien hecho!'][Math.floor(Math.random() * 4)]); sc.time.delayedCall(1300, ask) }
