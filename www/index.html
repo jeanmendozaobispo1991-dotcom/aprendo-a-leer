@@ -37,9 +37,11 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .mtop .btn{white-space:nowrap}
 .mtop p{margin:4px 0 0;color:var(--soft)}
 #world{width:min(520px,100%);height:auto;display:block;border-radius:28px;background:#e3e4ff;box-shadow:0 10px 0 #b9bde8,0 18px 30px rgba(60,60,140,.16)}
-.redge{fill:none;stroke:#f5c84c;stroke-width:60;stroke-linejoin:round;stroke-linecap:round}
-.road{fill:none;stroke:var(--road);stroke-width:48;stroke-linejoin:round;stroke-linecap:round}
-.chev{fill:none;stroke:#b8ef4a;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.rbase{fill:none;stroke:#a9a3dc;stroke-width:52;stroke-linejoin:round;stroke-linecap:round}
+.redge{fill:none;stroke:#fff;stroke-width:56;stroke-linejoin:round;stroke-linecap:round}
+.road{fill:none;stroke:#ecebff;stroke-width:46;stroke-linejoin:round;stroke-linecap:round}
+.rline{fill:none;stroke:#fff;stroke-width:30;stroke-linejoin:round;stroke-linecap:round;opacity:.55}
+.st.on{animation:stone 2.6s ease-in-out infinite}@keyframes stone{0%,80%,100%{transform:none}88%{transform:translateY(-3px)}}
 .bld{cursor:pointer;outline:none}.bld:focus-visible .plat{stroke:#fff;stroke-width:4}
 .bld.on .top{animation:bob 2.4s ease-in-out infinite}
 .bld.locked{cursor:default}.bld.locked .top{filter:saturate(.2) brightness(.95);opacity:.75}
@@ -249,11 +251,25 @@ function snowfall(x0,x1,y0,y1,n){let h='';for(let i=0;i<n;i++){const x=x0+Math.r
   h+=`<circle cx="${x.toFixed(1)}" cy="${y0}" r="${r.toFixed(1)}" fill="#fff" opacity=".9"><animate attributeName="cy" from="${y0}" to="${y1}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="cx" values="${x.toFixed(1)};${(x+6).toFixed(1)};${x.toFixed(1)}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/></circle>`}return h}
 function tree(x,y){return `<rect x="${x-2}" y="${y-16}" width="4" height="16" rx="2" fill="#7a4b2a"/><circle cx="${x}" cy="${y-22}" r="11" fill="#5fcf8a"/><circle cx="${x-3}" cy="${y-25}" r="4" fill="#9cf0b8"/>`}
 const MAPBG=`<defs><linearGradient id="msky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6ff"/><stop offset=".5" stop-color="#e3e4ff"/><stop offset="1" stop-color="#f1e9ff"/></linearGradient><pattern id="mdots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.6" fill="#ffffff" opacity=".7"/></pattern><radialGradient id="mblob"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="400" height="800" fill="url(#msky)"/><rect width="400" height="800" fill="url(#mdots)"/><circle cx="320" cy="140" r="130" fill="url(#mblob)"/><circle cx="70" cy="420" r="150" fill="url(#mblob)"/><circle cx="330" cy="640" r="120" fill="url(#mblob)"/><g transform="translate(18 40) scale(0.8)" opacity="0.9"><path d="M20 50 Q4 50 6 38 Q8 27 22 29 Q24 13 42 14 Q52 3 68 11 Q84 5 91 21 Q111 20 113 36 Q115 50 98 50 Z" fill="#fff"/></g><g transform="translate(270 250) scale(0.6)" opacity="0.8"><path d="M20 50 Q4 50 6 38 Q8 27 22 29 Q24 13 42 14 Q52 3 68 11 Q84 5 91 21 Q111 20 113 36 Q115 50 98 50 Z" fill="#fff"/></g><g transform="translate(10 560) scale(0.55)" opacity="0.75"><path d="M20 50 Q4 50 6 38 Q8 27 22 29 Q24 13 42 14 Q52 3 68 11 Q84 5 91 21 Q111 20 113 36 Q115 50 98 50 Z" fill="#fff"/></g><g transform="translate(300 500) scale(0.5)" opacity="0.7"><path d="M20 50 Q4 50 6 38 Q8 27 22 29 Q24 13 42 14 Q52 3 68 11 Q84 5 91 21 Q111 20 113 36 Q115 50 98 50 Z" fill="#fff"/></g><path d="M-10 640 Q30 600 110 612 Q190 608 236 650 Q262 690 236 742 Q200 800 110 806 Q20 806 -10 770 Z" fill="#9fd0f2"/><path d="M-10 632 Q30 592 110 604 Q190 600 234 642 Q258 682 232 732 Q196 790 110 796 Q20 796 -10 760 Z" fill="#ffffff"/><path d="M30 640 Q80 628 120 634 M160 640 Q190 646 206 662" stroke="#e1f1fc" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+const STONE=[['#ffd84d','#d9a400'],['#ff8fb0','#d65c84'],['#6fd0ff','#2e9bd6'],['#8be886','#3fa83b'],['#c3a6ff','#8a63f0']];
+function roadGeom(){const P=ROAD,r=58,segs=[];const nrm=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);return[dx/L,dy/L,L]};
+  let cur=P[0],d=`M${P[0][0]} ${P[0][1]}`;
+  for(let i=1;i<P.length-1;i++){const a=P[i-1],b=P[i],c=P[i+1],[ux,uy,l1]=nrm(a,b),[vx,vy,l2]=nrm(b,c),r1=Math.min(r,l1/2),r2=Math.min(r,l2/2);
+    const s=[b[0]-ux*r1,b[1]-uy*r1],e=[b[0]+vx*r2,b[1]+vy*r2];segs.push(['L',cur,s]);segs.push(['Q',s,b,e]);d+=` L${s[0].toFixed(1)} ${s[1].toFixed(1)} Q${b[0]} ${b[1]} ${e[0].toFixed(1)} ${e[1].toFixed(1)}`;cur=e}
+  segs.push(['L',cur,P[P.length-1]]);d+=` L${P[P.length-1][0]} ${P[P.length-1][1]}`;
+  const pts=[];segs.forEach(g=>{const n=g[0]==='L'?12:24;for(let k=0;k<=n;k++){const t=k/n;let x,y;
+    if(g[0]==='L'){x=g[1][0]+(g[2][0]-g[1][0])*t;y=g[1][1]+(g[2][1]-g[1][1])*t}else{const[a,c,b]=[g[1],g[2],g[3]];x=(1-t)*(1-t)*a[0]+2*(1-t)*t*c[0]+t*t*b[0];y=(1-t)*(1-t)*a[1]+2*(1-t)*t*c[1]+t*t*b[1]}pts.push([x,y])}});
+  let L=0;const cum=[0];for(let k=1;k<pts.length;k++){L+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);cum.push(L)}
+  const at=l=>{let k=cum.findIndex(c=>c>=l);if(k<1)k=1;const t=(l-cum[k-1])/((cum[k]-cum[k-1])||1);return[pts[k-1][0]+(pts[k][0]-pts[k-1][0])*t,pts[k-1][1]+(pts[k][1]-pts[k-1][1])*t]};
+  const stones=[];for(let l=14;l<L;l+=25){const[x,y]=at(l);if(y>-10&&y<810)stones.push({x:+x.toFixed(1),y:+y.toFixed(1),l})}
+  const near=(hx,hy)=>{let best=1e9,bl=0;pts.forEach((p,k)=>{const dd=Math.hypot(p[0]-hx,p[1]-hy);if(dd<best){best=dd;bl=cum[k]}});return bl};
+  return{d,stones,near}}
 function renderMap(){const w=$('world');let h=MAPBG+'<defs><linearGradient id="igl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe8fb"/></linearGradient></defs>';
-    const d='M'+ROAD.map(p=>p.join(' ')).join(' L');
-  h+=`<path class="redge" d="${d}"/><path class="road" d="${d}"/>`;
-  for(let i=0;i<ROAD.length-1;i++){const[a,b]=[ROAD[i],ROAD[i+1]],ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
-    h+=`<polyline class="chev" points="-7,-11 5,0 -7,11" transform="translate(${mx} ${my}) rotate(${ang})"/>`}
+  const R=roadGeom();
+  h+=`<path class="rbase" d="${R.d}" transform="translate(0 9)"/><path class="redge" d="${R.d}"/><path class="road" d="${R.d}"/><path class="rline" d="${R.d}"/>`;
+  const upTo=R.near(HOUSES[0].x,HOUSES[0].y)-6;
+  R.stones.forEach((st,k)=>{const on=st.l<=upTo,c=on?STONE[k%STONE.length]:['#ffffff','#cbc6ef'];
+    h+=`<g class="${on?'st on':'st'}" style="animation-delay:${(k%12)*.12}s"><ellipse cx="${st.x}" cy="${st.y+4}" rx="10.5" ry="6.3" fill="${c[1]}"/><ellipse cx="${st.x}" cy="${st.y}" rx="10.5" ry="6.3" fill="${c[0]}"/><ellipse cx="${st.x-3.5}" cy="${st.y-1.8}" rx="3.6" ry="1.7" fill="#fff" opacity=".65"/></g>`});
   
   h+=pine(26,668,.9)+pine(40,770,.7);
   [[355,620],[45,470]].forEach(([x,y],k)=>h+=box(x,y,8,18,k?['#ffd98a','#d98200','#f5a623']:['#9ff3ff','#1593ab','#2cc4d8']));
