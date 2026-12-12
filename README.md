@@ -12,3 +12,10 @@ App para que una niña aprenda a leer en español.
 2. Palabras (nivel 1): la app lee lo que escribió y congela las letras correctas.
 3. Escucha (nivel 2): la app lee lo que escribió, sin congelar.
 4. Reto (nivel 3): palabras largas, sin ayudas.
+
+## Créditos
+
+- Sonidos, botones y partículas: [Kenney](https://www.kenney.nl) (CC0).
+- Montañas del fondo del mapa: generadas con [svg-mountain-range](https://github.com/garyhwilson/svg-mountain-range) de Gary Wilson (MIT) y recoloreadas.
+- Pingüino, iglú, bloques de hielo y paisaje del juego: dibujo original en SVG.
+- Motor del juego: [Phaser](https://phaser.io) (MIT).
