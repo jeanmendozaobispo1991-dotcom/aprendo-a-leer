@@ -16,6 +16,6 @@ App para que una niña aprenda a leer en español.
 ## Créditos
 
 - Sonidos, botones y partículas: [Kenney](https://www.kenney.nl) (CC0).
-- Montañas del fondo del mapa: generadas con [svg-mountain-range](https://github.com/garyhwilson/svg-mountain-range) de Gary Wilson (MIT) y recoloreadas.
+- Mapa: fondo neutro y zona polar de la Casa 1, dibujo original en SVG.
 - Pingüino, iglú, bloques de hielo y paisaje del juego: dibujo original en SVG.
 - Motor del juego: [Phaser](https://phaser.io) (MIT).
