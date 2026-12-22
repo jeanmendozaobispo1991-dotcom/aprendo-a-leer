@@ -330,5 +330,238 @@
 },
 {
 "t": "Hola, vamos a leer"
+},
+{
+"t": "¿Con qué letra empieza el abecedario?"
+},
+{
+"t": "¿Qué letra sigue después de la a?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">A</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la be?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">B</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la ce?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">C</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la de?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">D</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la e?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">E</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la efe?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">F</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la ge?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">G</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la hache?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">H</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la i?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">I</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la jota?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">J</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la ka?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">K</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la ele?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">L</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la eme?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">M</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la ene?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">N</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la eñe?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">Ñ</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la o?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">O</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la pe?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">P</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la cu?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">Q</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la erre?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">R</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la ese?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">S</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la te?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">T</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la u?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">U</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la uve?",
+"x": "¿Qué letra sigue después de la uve?"
+},
+{
+"t": "¿Qué letra sigue después de la uve doble?",
+"x": "¿Qué letra sigue después de la uve doble?"
+},
+{
+"t": "¿Qué letra sigue después de la equis?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">X</say-as>?"
+},
+{
+"t": "¿Qué letra sigue después de la ye?",
+"x": "¿Qué letra sigue después de la <say-as interpret-as=\"characters\">Y</say-as>?"
+},
+{
+"t": "La letra que seguía era la a",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">A</say-as>"
+},
+{
+"t": "La letra que seguía era la be",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">B</say-as>"
+},
+{
+"t": "La letra que seguía era la ce",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">C</say-as>"
+},
+{
+"t": "La letra que seguía era la de",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">D</say-as>"
+},
+{
+"t": "La letra que seguía era la e",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">E</say-as>"
+},
+{
+"t": "La letra que seguía era la efe",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">F</say-as>"
+},
+{
+"t": "La letra que seguía era la ge",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">G</say-as>"
+},
+{
+"t": "La letra que seguía era la hache",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">H</say-as>"
+},
+{
+"t": "La letra que seguía era la i",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">I</say-as>"
+},
+{
+"t": "La letra que seguía era la jota",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">J</say-as>"
+},
+{
+"t": "La letra que seguía era la ka",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">K</say-as>"
+},
+{
+"t": "La letra que seguía era la ele",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">L</say-as>"
+},
+{
+"t": "La letra que seguía era la eme",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">M</say-as>"
+},
+{
+"t": "La letra que seguía era la ene",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">N</say-as>"
+},
+{
+"t": "La letra que seguía era la eñe",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">Ñ</say-as>"
+},
+{
+"t": "La letra que seguía era la o",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">O</say-as>"
+},
+{
+"t": "La letra que seguía era la pe",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">P</say-as>"
+},
+{
+"t": "La letra que seguía era la cu",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">Q</say-as>"
+},
+{
+"t": "La letra que seguía era la erre",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">R</say-as>"
+},
+{
+"t": "La letra que seguía era la ese",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">S</say-as>"
+},
+{
+"t": "La letra que seguía era la te",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">T</say-as>"
+},
+{
+"t": "La letra que seguía era la u",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">U</say-as>"
+},
+{
+"t": "La letra que seguía era la uve",
+"x": "La letra que seguía era la uve"
+},
+{
+"t": "La letra que seguía era la uve doble",
+"x": "La letra que seguía era la uve doble"
+},
+{
+"t": "La letra que seguía era la equis",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">X</say-as>"
+},
+{
+"t": "La letra que seguía era la ye",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">Y</say-as>"
+},
+{
+"t": "La letra que seguía era la zeta",
+"x": "La letra que seguía era la <say-as interpret-as=\"characters\">Z</say-as>"
+},
+{
+"t": "¡Te atrapé!"
+},
+{
+"t": "¡Escapaste del mono! ¡Sabes todo el abecedario!"
+},
+{
+"t": "¡Corre! ¡El mono te persigue! Toca para saltar los troncos."
+},
+{
+"t": "¡Toca para saltar!"
+},
+{
+"t": "¡Desliza hacia abajo para agacharte!"
+},
+{
+"t": "Primero termina el abecedario del iglú"
 }
 ]

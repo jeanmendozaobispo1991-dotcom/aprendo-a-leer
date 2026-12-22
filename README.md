@@ -21,3 +21,7 @@ App para que una niña aprenda a leer en español.
 - Motor del juego: [Phaser](https://phaser.io) (MIT).
 - Sonido de celebración al acertar: compuesto con [ZzFX](https://github.com/KilledByAPixel/ZzFX) de Frank Force (MIT); el script está en `scripts/sonido-celebracion.mjs`.
 - Niños celebrando ("Kids Yay Cheer"): [Sonilo](https://sonilo.com/royalty-free-sound-effects/crowds/kids-yay-cheer), libre para uso comercial sin atribución; recortado y con desvanecimiento.
+
+## Casa 2 · Persecución en la selva
+
+El pingüino corre por la selva y un mono lo persigue. Toca para saltar troncos y desliza hacia abajo para agacharse bajo ramas. En cada barrera de bambú hay 3 letras: hay que arrastrar a la cerradura la que sigue del abecedario (30 s; un error quita 6 s). Si el mono lo atrapa, el juego dice qué letra seguía y se retoma desde esa barrera. Se abre al terminar la Casa 1 (o con "Abrir todas las casas" en Para papás).
