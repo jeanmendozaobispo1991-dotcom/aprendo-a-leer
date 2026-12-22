@@ -95,8 +95,16 @@ window.ARTE2 = (() => {
      <path d="M70 40 Q96 20 128 18" stroke="#f3e2b8" stroke-width="7" fill="none" stroke-linecap="round" opacity=".8"/>
      <circle cx="120" cy="10" r="7" fill="#b8955a"/>`), 240, 260];
 
+  // Patas separadas para animar la carrera (el cuerpo sin patas se arma desde el arte de la Casa 1)
+  A.p_footL = [svg(240, 260, `<ellipse cx="94" cy="246" rx="28" ry="11" fill="#ff9d2e"/><ellipse cx="88" cy="243" rx="12" ry="4" fill="#ffc27a"/>`), 240, 260];
+  A.p_footR = [svg(240, 260, `<ellipse cx="146" cy="246" rx="28" ry="11" fill="#f08a1c"/>`), 240, 260];
+  A.dust = [svg(40, 40, `<circle cx="20" cy="20" r="16" fill="#e8c59a"/><circle cx="14" cy="16" r="6" fill="#f3dcbc"/>`), 40, 40];
   A.leaf = [svg(28, 20, `<ellipse cx="14" cy="10" rx="13" ry="7" fill="#4cb963"/><path d="M2 10 H26" stroke="#2f8a4f" stroke-width="2"/>`), 28, 20];
   A.hand = [svg(64, 64, `<circle cx="32" cy="32" r="30" fill="#fff" opacity=".9"/><path d="M28 48 V20 a5 5 0 0 1 10 0 V34 l8 2 a5 5 0 0 1 4 6 l-3 10 H30 Z" fill="#ffcf9e" stroke="#8a5a3c" stroke-width="2.5" stroke-linejoin="round"/>`), 64, 64];
   A.arrowDown = [svg(64, 64, `<circle cx="32" cy="32" r="30" fill="#fff" opacity=".9"/><path d="M32 14 V46 M20 36 L32 48 L44 36" stroke="#2e9bd6" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`), 64, 64];
+  if (window.ARTE && window.ARTE.p_body) {
+    const [b, w, h] = window.ARTE.p_body;
+    A.p_body_nf = [b.replace(/<ellipse cx="94" cy="246"[^>]*\/><ellipse cx="146" cy="246"[^>]*\/>/, ''), w, h];
+  }
   return A;
 })();

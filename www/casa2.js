@@ -44,7 +44,7 @@ window.Juego2 = (() => {
       // Pingüino explorador
       const part = (c, k, ox = .5, oy = .5) => { const im = this.add.image((ox - .5) * 240, (oy - .5) * 260, k).setOrigin(ox, oy).setScale(1 / R); c.add(im); return im };
       const pc = this.add.container(0, 0).setDepth(12);
-      this.p = { c: pc, wingL: part(pc, 'p_wingL', 56 / 240, 142 / 260), body: part(pc, 'p_body'), eyes: part(pc, 'p_eyes', .5, 116 / 260), happy: part(pc, 'p_happy', .5, 116 / 260).setVisible(false), beak: part(pc, 'p_beak', .5, 130 / 260), hat: part(pc, 'p_safari'), wingR: part(pc, 'p_wingR', 184 / 240, 142 / 260) };
+      this.p = { c: pc, footR: part(pc, 'p_footR', 146 / 240, 236 / 260), wingL: part(pc, 'p_wingL', 56 / 240, 142 / 260), footL: part(pc, 'p_footL', 94 / 240, 236 / 260), body: part(pc, this.textures.exists('p_body_nf') ? 'p_body_nf' : 'p_body'), eyes: part(pc, 'p_eyes', .5, 116 / 260), happy: part(pc, 'p_happy', .5, 116 / 260).setVisible(false), beak: part(pc, 'p_beak', .5, 130 / 260), hat: part(pc, 'p_safari'), wingR: part(pc, 'p_wingR', 184 / 240, 142 / 260) };
       // Mono
       const mc = this.add.container(0, 0).setDepth(11);
       this.m = { c: mc, tail: part(mc, 'm_tail', 150 / 240, 196 / 260), armB: part(mc, 'm_armB', 160 / 240, 150 / 260), body: part(mc, 'm_body'), arm: part(mc, 'm_arm', 80 / 240, 150 / 260), head: part(mc, 'm_head', .5, 130 / 260) };
@@ -63,6 +63,7 @@ window.Juego2 = (() => {
       this.leaves = this.add.particles(0, 0, 'leaf', { lifespan: 1200, speed: { min: 60, max: 200 }, angle: { min: 200, max: 340 }, gravityY: 300, rotate: { min: 0, max: 360 }, scale: { min: .5, max: .9 }, emitting: false }).setDepth(44);
       this.confetti = this.add.particles(0, 0, 'confetti', { lifespan: 3200, speedY: { min: 120, max: 260 }, speedX: { min: -60, max: 60 }, rotate: { start: 0, end: 540 }, scale: { min: .22, max: .42 }, tint: [0xff6b5b, 0xffbf1f, 0x2ea4e6, 0x43b83f, 0x8a63f0, 0xff8fb0], gravityY: 60, emitting: false }).setDepth(46);
       this.bad = this.add.graphics().setDepth(43);
+      this.dust = this.add.particles(0, 0, 'dust', { lifespan: 450, speedX: { min: -160, max: -90 }, speedY: { min: -40, max: -10 }, scale: { start: .35, end: .05 }, alpha: { start: .8, end: 0 }, emitting: false }).setDepth(11);
 
       // Controles: tocar = saltar, deslizar abajo = agacharse
       this.input.on('pointerdown', (p, over) => { if (over && over.length) return; this.down = { x: p.x, y: p.y, t: this.time.now } });
@@ -136,13 +137,19 @@ window.Juego2 = (() => {
   // ---------- Personajes ----------
   function runAnim(on) {
     const { p, m } = sc;
-    [p.c, p.wingL, p.wingR, m.c, m.arm, m.armB, m.tail].forEach(o => sc.tweens.killTweensOf(o));
+    [p.c, p.wingL, p.wingR, p.footL, p.footR, p.body, m.c, m.arm, m.armB, m.tail].forEach(o => sc.tweens.killTweensOf(o));
+    p.footL.setPosition((94 / 240 - .5) * 240, (236 / 260 - .5) * 260); p.footR.setPosition((146 / 240 - .5) * 240, (236 / 260 - .5) * 260); p.footL.angle = p.footR.angle = 0; p.body.y = 0;
+    sc.running = !!on;
     sc.jumping = false; sc.ducking = false; p.c.setScale(sc.ph / 260); p.c.y = sc.pBase;
     p.wingL.angle = p.wingR.angle = 0; p.c.angle = 0; m.arm.angle = m.armB.angle = m.tail.angle = 0;
     if (!on) return;
     sc.tweens.add({ targets: p.wingL, angle: 30, duration: 160, yoyo: true, repeat: -1 });
     sc.tweens.add({ targets: p.wingR, angle: -30, duration: 160, yoyo: true, repeat: -1 });
     sc.tweens.add({ targets: p.c, angle: { from: 4, to: 9 }, duration: 160, yoyo: true, repeat: -1 });
+    const fy = (236 / 260 - .5) * 260;
+    sc.tweens.add({ targets: p.footL, y: { from: fy, to: fy - 26 }, angle: { from: 0, to: -22 }, duration: 160, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    sc.tweens.add({ targets: p.footR, y: { from: fy - 26, to: fy }, angle: { from: -22, to: 0 }, duration: 160, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    sc.tweens.add({ targets: p.body, y: { from: 0, to: -12 }, duration: 160, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     sc.tweens.add({ targets: m.arm, angle: { from: -40, to: 40 }, duration: 200, yoyo: true, repeat: -1 });
     sc.tweens.add({ targets: m.armB, angle: { from: 40, to: -40 }, duration: 200, yoyo: true, repeat: -1 });
     sc.tweens.add({ targets: m.tail, angle: { from: -12, to: 12 }, duration: 300, yoyo: true, repeat: -1 });
@@ -169,6 +176,7 @@ window.Juego2 = (() => {
       const sh = (t, f) => { t.tilePositionX += v * dt * f / t.tileScaleX };
       sh(sc.far, .12); sh(sc.mid, .35); sh(sc.vines, .5); sh(sc.ground, 1); sh(sc.front, 1.3);
     }
+    if (sc.phase === 'run' && !sc.jumping && !calm()) { sc.dustT = (sc.dustT || 0) - dt; if (sc.dustT <= 0) { sc.dustT = .14; sc.dust.explode(1, sc.px - sc.ph * .2, sc.gy - 4) } }
     if (sc.phase === 'run') {
       sc.gap = Math.min(1, sc.gap + .03 * dt);
       sc.seg -= v * dt;
