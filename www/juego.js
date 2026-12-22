@@ -372,7 +372,7 @@ window.Juego = (() => {
     sc.phase = 'play'; sc.misses = 0;
     sc.tiles.forEach(t => stopBounce(t));
     armHint();
-    say('Busca la letra', APP.S.showHint ? L[sc.next][0] : '');
+    say('Busca la letra');
     APP.say('Busca la letra ' + L[sc.next][1]); talk(1200); pointAt(); drawGlow();
     sc.tiles.forEach(t => { if (t.state === 'loose' && t.c.input) sc.input.setDraggable(t.c, true) });
   }
@@ -471,6 +471,6 @@ window.Juego = (() => {
     start(cb) { onDone = cb || (() => {}); return boot().then(() => { game.loop.wake && game.loop.wake(); reset() }) },
     stop() { readTok++; if (game) game.loop.sleep && game.loop.sleep() },
     readAll, _sc: () => sc,
-    refreshHint() { if (sc && (sc.phase === 'play' || sc.phase === 'wait')) say('Busca la letra', APP.S.showHint ? L[sc.next][0] : '') }
+    refreshHint() {}
   };
 })();

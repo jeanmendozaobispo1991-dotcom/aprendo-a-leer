@@ -143,7 +143,6 @@ select{font:inherit;font-size:16px;min-height:44px;width:100%;border-radius:12px
       <h4>Letras que le costaron</h4>
       <div class="chips" id="errs"></div>
     </div>
-    <label class="sw"><input type="checkbox" id="optHint"> Mostrar la letra que busca (más fácil)</label>
     <div>
       <h4>Voz</h4>
       <select id="voiceSel" aria-label="Voz en español"></select>
@@ -168,6 +167,7 @@ const $=id=>document.getElementById(id);
 const map=$('map'),game=$('game'),done=$('done'),panel=$('panel');
 let S={done:false,errors:{},showHint:false,voice:''};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)S=Object.assign(S,o)}catch(e){}
+S.showHint=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 let ac=null;
@@ -218,7 +218,7 @@ function openGame(){preload();actx();map.hidden=true;game.hidden=false;done.hidd
 function toMap(){hush();Juego.stop();game.hidden=true;map.hidden=false;renderMap()}
 function openPanel(){const es=Object.entries(S.errors).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
   $('errs').innerHTML=es.length?es.map(([k,v])=>`<span class="chip">${k} · ${v} ${v===1?'vez':'veces'}</span>`).join(''):'<p>Todavía nada. Aquí verás las letras que le cuesta encontrar.</p>';
-  $('optHint').checked=!!S.showHint;loadVoices();panel.hidden=false}
+  loadVoices();panel.hidden=false}
 
 $('back').addEventListener('click',toMap);$('toMap').addEventListener('click',toMap);
 $('again').addEventListener('click',()=>{done.hidden=true;say('Toca cada letra para despertarla');Juego.start(()=>{done.hidden=false;renderMap()})});
@@ -226,7 +226,6 @@ $('readAll').addEventListener('click',()=>Juego.readAll());
 $('gear1').addEventListener('click',openPanel);$('gear2').addEventListener('click',openPanel);
 $('closeP').addEventListener('click',()=>{panel.hidden=true});
 panel.addEventListener('click',e=>{if(e.target===panel)panel.hidden=true});
-$('optHint').addEventListener('change',e=>{S.showHint=e.target.checked;save();Juego.refreshHint()});
 $('voiceSel').addEventListener('change',e=>{S.voice=e.target.value;save();loadVoices();say('Hola, vamos a leer')});
 $('resetP').addEventListener('click',()=>{S.errors={};S.done=false;save();renderMap();openPanel()});
 const P=a=>a.map(p=>p.join(',')).join(' ');
