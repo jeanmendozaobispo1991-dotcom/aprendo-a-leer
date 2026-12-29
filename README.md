@@ -19,7 +19,7 @@ App para que una niña aprenda a leer en español.
 - Mapa: fondo neutro y zona polar de la Casa 1, dibujo original en SVG.
 - Pingüino, iglú, bloques de hielo y paisaje del juego: dibujo original en SVG.
 - Motor del juego: [Phaser](https://phaser.io) (MIT).
-- Arte 3D de la Casa 1 (pingüino y fichas): modelado con [Three.js](https://threejs.org) (MIT) en `scripts/arte3d/`; letras de las fichas con [Fredoka](https://github.com/google/fonts/tree/main/ofl/fredoka) (OFL), peso medio para que los huecos de P, R y D se vean.
+- Arte 3D de la Casa 1 y la Casa 2 (pingüino, mono, fichas, obstáculos y puerta): modelado con [Three.js](https://threejs.org) (MIT) en `scripts/arte3d/` (`python3 scripts/arte3d/generar.py 1` o `2`); letras de las fichas con [Fredoka](https://github.com/google/fonts/tree/main/ofl/fredoka) (OFL), peso medio para que los huecos de P, R y D se vean.
 - Sonido de celebración al acertar: compuesto con [ZzFX](https://github.com/KilledByAPixel/ZzFX) de Frank Force (MIT); el script está en `scripts/sonido-celebracion.mjs`.
 - Niños celebrando ("Kids Yay Cheer"): [Sonilo](https://sonilo.com/royalty-free-sound-effects/crowds/kids-yay-cheer), libre para uso comercial sin atribución; recortado y con desvanecimiento.
 

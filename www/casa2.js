@@ -53,6 +53,11 @@ window.Juego2 = (() => {
     preload() {
       ['star_01', 'star_02', 'star_03', 'spark_01'].forEach(k => this.load.image(k, 'kenney/fx/' + k + '.png'));
       this.load.image('cross', 'kenney/ui/red_cross.png');
+      // Arte 3D (Three.js, scripts/arte3d/generar2.html)
+      ['scarf', 'footB', 'body', 'footF', 'wing', 'eye', 'happy', 'scared', 'beak', 'hat', 'sweat'].forEach(k => this.load.image('pp3_' + k, 'img3d/pp3_' + k + '.png'));
+      ['tail', 'legB', 'armB', 'body', 'legF', 'head', 'armF'].forEach(k => this.load.image('pm3_' + k, 'img3d/pm3_' + k + '.png'));
+      ['log3', 'branch3', 'banana3', 'gate_posts3', 'gate_bars3'].forEach(k => this.load.image(k, 'img3d/' + k + '.png'));
+      L.forEach((_, i) => this.load.image('b3_' + i, 'img3d/b3_' + i + '.png'));
     }
     create() {
       sc = this;
@@ -66,19 +71,20 @@ window.Juego2 = (() => {
       this.far = ts('j_far', 0); this.mid = ts('j_mid', 1); this.ground = ts('j_ground', 3); this.front = ts('j_front', 30); this.vines = ts('j_vines', 2);
       this.bridgeG = this.add.graphics().setDepth(6);
 
-      const part = (c, k, ox = .5, oy = .5) => { const im = this.add.image((ox - .5) * 240, (oy - .5) * 260, k).setOrigin(ox, oy).setScale(1 / R); c.add(im); return im };
+      // las partes 3D miden 520 px (260 unidades) y comparten encuadre; baseY sirve para el rebote al correr
+      const part = (c, k, ox = .5, oy = .5) => { const im = this.add.image((ox - .5) * 260, (oy - .5) * 260, k).setOrigin(ox, oy).setScale(1 / R); im.baseY = im.y; c.add(im); return im };
       // Pingüino de perfil
       const pc = this.add.container(0, 0).setDepth(12);
       this.p = { c: pc,
-        scarf: part(pc, 'pp_scarf', 86 / 240, 158 / 260), footB: part(pc, 'pp_footB', 104 / 240, 236 / 260),
-        body: part(pc, 'pp_body'), footF: part(pc, 'pp_footF', 140 / 240, 238 / 260), wing: part(pc, 'pp_wing', 112 / 240, 132 / 260),
-        eye: part(pc, 'pp_eye', 164 / 240, 102 / 260), happy: part(pc, 'pp_happy', 164 / 240, 102 / 260).setVisible(false), scared: part(pc, 'pp_scared', 164 / 240, 102 / 260).setVisible(false),
-        beak: part(pc, 'pp_beak', 182 / 240, 119 / 260), hat: part(pc, 'pp_hat', .5, 72 / 260), sweat: part(pc, 'pp_sweat').setVisible(false) };
+        scarf: part(pc, 'pp3_scarf', 0.3763, 0.447), footB: part(pc, 'pp3_footB', 0.5597, 0.8602),
+        body: part(pc, 'pp3_body'), footF: part(pc, 'pp3_footF', 0.4987, 0.8939), wing: part(pc, 'pp3_wing', 0.4251, 0.4967),
+        eye: part(pc, 'pp3_eye', 0.6863, 0.335), happy: part(pc, 'pp3_happy', 0.6863, 0.335).setVisible(false), scared: part(pc, 'pp3_scared', 0.6863, 0.335).setVisible(false),
+        beak: part(pc, 'pp3_beak', 0.7167, 0.3808), hat: part(pc, 'pp3_hat', 0.5257, 0.204), sweat: part(pc, 'pp3_sweat').setVisible(false) };
       this.mark = this.add.image(0, 0, 'mark').setDepth(41).setVisible(false);
       // Mono de perfil
       const mc = this.add.container(0, 0).setDepth(11);
-      this.m = { c: mc, tail: part(mc, 'pm_tail', 84 / 240, 176 / 260), legB: part(mc, 'pm_legB', 110 / 240, 186 / 260), armB: part(mc, 'pm_armB', 138 / 240, 128 / 260),
-        body: part(mc, 'pm_body'), legF: part(mc, 'pm_legF', 126 / 240, 192 / 260), head: part(mc, 'pm_head', 150 / 240, 120 / 260), armF: part(mc, 'pm_armF', 132 / 240, 132 / 260) };
+      this.m = { c: mc, tail: part(mc, 'pm3_tail', 0.3836, 0.6915), legB: part(mc, 'pm3_legB', 0.5072, 0.7301), armB: part(mc, 'pm3_armB', 0.5745, 0.5098),
+        body: part(mc, 'pm3_body'), legF: part(mc, 'pm3_legF', 0.471, 0.751), head: part(mc, 'pm3_head', 0.5803, 0.4713), armF: part(mc, 'pm3_armF', 0.519, 0.5266) };
 
       // HUD
       this.strip = this.add.container(0, 0).setDepth(40);
@@ -124,7 +130,7 @@ window.Juego2 = (() => {
     const fit = (t, y, h, texH) => { t.setPosition(0, y).setSize(W, h); t.setTileScale(h / (texH * R)) };
     fit(sc.far, gy - H * .5, H * .5, 300); fit(sc.mid, gy - H * .52, H * .55, 360); fit(sc.vines, top - 10, Math.min(H * .22, 200), 220);
     fit(sc.ground, gy - 14, H - gy + 14, 200); fit(sc.front, H - Math.min(H * .12, 110), Math.min(H * .12, 110), 130);
-    sc.p.c.setScale(ph / 260); sc.m.c.setScale(ph * 1.05 / 260);
+    sc.p.c.setScale(ph / PK); sc.m.c.setScale(ph * 1.05 / PK);
     sc.p.c.x = sc.px; sc.pBase = gy - ph * .5 + 6; sc.mBase = gy - ph * 1.05 * .5 + 6;
     sc.dangerImg.setDisplaySize(W, H);
     drawStrip(); drawBubble();
@@ -164,34 +170,37 @@ window.Juego2 = (() => {
   function say(text) { sc.bubT.setText(text); drawBubble(); if (text) sc.tweens.add({ targets: sc.bub, scale: { from: .94, to: 1 }, duration: 240, ease: 'Back.out' }) }
 
   // ---------- Personajes ----------
-  const P_FOOT = { B: [(104 / 240 - .5) * 240, (236 / 260 - .5) * 260], F: [(140 / 240 - .5) * 240, (238 / 260 - .5) * 260] };
+  const PK = 220; // escala de los personajes 3D (encuadre de 260 unidades)
+  const P_FOOT = { B: [(0.5597 - .5) * 260, (0.8602 - .5) * 260], F: [(0.4987 - .5) * 260, (0.8939 - .5) * 260] };
+  // partes que rebotan junto con el cuerpo al correr
+  const P_BOB = ['body', 'eye', 'happy', 'scared', 'beak', 'hat', 'sweat', 'wing', 'scarf'], M_BOB = ['body', 'head', 'armF', 'armB', 'tail'];
   function runAnim(on) {
     const { p, m } = sc;
-    [p.c, p.wing, p.footB, p.footF, p.body, p.scarf, m.c, m.armF, m.armB, m.legF, m.legB, m.tail, m.head, m.body].forEach(o => sc.tweens.killTweensOf(o));
+    [p.c, m.c, ...Object.values(p).filter(o => o && o.baseY !== undefined), ...Object.values(m).filter(o => o && o.baseY !== undefined)].forEach(o => sc.tweens.killTweensOf(o));
     p.footB.setPosition(...P_FOOT.B); p.footF.setPosition(...P_FOOT.F);
     [p.wing, p.footB, p.footF, p.scarf, m.armF, m.armB, m.legF, m.legB, m.tail, m.head].forEach(o => o.angle = 0);
-    p.body.y = 0; m.body.y = 0; p.c.angle = 0; p.c.setScale(sc.ph / 260); sc.ducking = false;
+    P_BOB.forEach(k => p[k].y = p[k].baseY); M_BOB.forEach(k => m[k].y = m[k].baseY); p.c.angle = 0; p.c.setScale(sc.ph / PK); sc.ducking = false;
     sc.running = !!on;
     if (!on) return;
     const t = 150;
     sc.tweens.add({ targets: p.c, angle: { from: 5, to: 9 }, duration: t, yoyo: true, repeat: -1 });
     sc.tweens.add({ targets: p.footF, x: { from: P_FOOT.F[0] + 14, to: P_FOOT.F[0] - 14 }, y: { from: P_FOOT.F[1], to: P_FOOT.F[1] - 22 }, angle: { from: 18, to: -12 }, duration: t, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     sc.tweens.add({ targets: p.footB, x: { from: P_FOOT.B[0] - 14, to: P_FOOT.B[0] + 14 }, y: { from: P_FOOT.B[1] - 22, to: P_FOOT.B[1] }, angle: { from: -12, to: 18 }, duration: t, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-    sc.tweens.add({ targets: p.body, y: { from: 0, to: -12 }, duration: t, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    P_BOB.forEach(k => sc.tweens.add({ targets: p[k], y: { from: p[k].baseY, to: p[k].baseY - 12 }, duration: t, yoyo: true, repeat: -1, ease: 'Sine.inOut' }));
     sc.tweens.add({ targets: p.wing, angle: { from: -40, to: 25 }, duration: t, yoyo: true, repeat: -1 });
     sc.tweens.add({ targets: p.scarf, angle: { from: -12, to: 10 }, duration: 110, yoyo: true, repeat: -1 });
     sc.tweens.add({ targets: m.legF, angle: { from: -38, to: 34 }, duration: 170, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     sc.tweens.add({ targets: m.legB, angle: { from: 34, to: -38 }, duration: 170, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     sc.tweens.add({ targets: m.armF, angle: { from: -24, to: 12 }, duration: 170, yoyo: true, repeat: -1 });
     sc.tweens.add({ targets: m.armB, angle: { from: 18, to: -20 }, duration: 170, yoyo: true, repeat: -1 });
-    sc.tweens.add({ targets: m.body, y: { from: 0, to: -10 }, duration: 170, yoyo: true, repeat: -1 });
+    M_BOB.forEach(k => sc.tweens.add({ targets: m[k], y: { from: m[k].baseY, to: m[k].baseY - 10 }, duration: 170, yoyo: true, repeat: -1 }));
     sc.tweens.add({ targets: m.tail, angle: { from: -14, to: 14 }, duration: 260, yoyo: true, repeat: -1 });
   }
   function face(k) { const { eye, happy, scared } = sc.p; eye.setVisible(k === 'eye'); happy.setVisible(k === 'happy'); scared.setVisible(k === 'scared') }
   function happy(ms = 1000) { face('happy'); sc.time.delayedCall(ms, () => face(sc.danger > .6 ? 'scared' : 'eye')) }
   function startle() {
     // el pingüino mira hacia atrás asustado
-    const { p } = sc, k = sc.ph / 260, mw = sc.ph * .25, mh = sc.ph * .33;
+    const { p } = sc, k = sc.ph / PK, mw = sc.ph * .25, mh = sc.ph * .33;
     sc.mark.setPosition(sc.px + sc.ph * .1, sc.p.c.y - sc.ph * .85).setVisible(true).setDisplaySize(mw * .2, mh * .2);
     sc.tweens.add({ targets: sc.mark, displayWidth: mw, displayHeight: mh, duration: 220, ease: 'Back.out', hold: 600, onComplete: () => sc.mark.setVisible(false) });
     face('scared'); p.sweat.setVisible(true);
@@ -207,7 +216,7 @@ window.Juego2 = (() => {
   function duck() {
     if (sc.jumping || sc.ducking || sc.fall) return; sc.ducking = true; hideTip();
     APP.sfx('back', .35);
-    const k = sc.ph / 260;
+    const k = sc.ph / PK;
     sc.tweens.add({ targets: sc.p.c, scaleY: k * .55, duration: 110, hold: 700, yoyo: true, onComplete: () => { sc.ducking = false; sc.p.c.setScale(k) } });
   }
   function monkeyX(gap) { return sc.px - sc.ph * .75 - Math.max(0, gap) * (sc.px - sc.ph * 1.15) }
@@ -270,7 +279,7 @@ window.Juego2 = (() => {
   function spawnObstacle(type) {
     if (type === 'bridge') return spawnBridge();
     const o = { type, x: sc.W + sc.ph * 1.5, hit: false };
-    if (type === 'log' || type === 'branch' || type === 'banana') o.img = sc.add.image(0, 0, type).setDepth(13);
+    if (type === 'log' || type === 'branch' || type === 'banana') o.img = sc.add.image(0, 0, type + '3').setDepth(13);
     else o.img = sc.add.image(0, 0, type).setOrigin(.5, 0).setDepth(4);
     sizeObstacle(o); posObstacle(o); sc.obs.push(o);
   }
@@ -376,7 +385,7 @@ window.Juego2 = (() => {
   // El mono lanza una cáscara de plátano por delante
   function throwBanana() {
     monkeyCall(); say('¡El mono lanzó un plátano! ¡Sáltalo!');
-    const b = sc.add.image(sc.m.c.x + sc.ph * .4, sc.m.c.y - sc.ph * .3, 'banana').setDepth(14).setDisplaySize(sc.ph * .5, sc.ph * .32);
+    const b = sc.add.image(sc.m.c.x + sc.ph * .4, sc.m.c.y - sc.ph * .3, 'banana3').setDepth(14).setDisplaySize(sc.ph * .5, sc.ph * .32);
     const o = { type: 'banana', x: b.x, hit: false, img: b, w: sc.ph * .5, thrown: true };
     sc.obs.push(o);
     sc.tweens.add({ targets: sc.m.armF, angle: -110, duration: 160, yoyo: true });
@@ -402,7 +411,7 @@ window.Juego2 = (() => {
   }
   function spawnGate() {
     const c = sc.add.container(sc.W + sc.ph * 2, 0).setDepth(10);
-    const posts = sc.add.image(0, 0, 'gate_posts'), bars = sc.add.image(0, 0, 'gate_bars');
+    const posts = sc.add.image(0, 0, 'gate_posts3'), bars = sc.add.image(0, 0, 'gate_bars3');
     c.add([bars, posts]); sc.gate = { c, posts, bars };
     sizeGate();
   }
@@ -420,7 +429,8 @@ window.Juego2 = (() => {
     sc.choices = opts.map((k, j) => {
       const col = COLS[k % COLS.length];
       const c = sc.add.container(0, 0).setDepth(20).setSize(10, 10);
-      const img = sc.add.image(0, 0, 'block_' + col), txt = sc.add.text(0, 0, L[k][0], { ...font(), color: TXT[col] }).setOrigin(.5).setResolution(DPR * 1.5).setShadow(0, 2, 'rgba(0,0,0,.22)', 0, false, true);
+      // ficha 3D con la letra (la misma de la Casa 1); el texto queda oculto
+      const img = sc.add.image(0, 0, 'b3_' + k), txt = sc.add.text(0, 0, L[k][0], { ...font(), color: TXT[col] }).setOrigin(.5).setVisible(false);
       c.add([img, txt]); c.ch = k; c.img = img; c.txt = txt; c.j = j;
       c.setInteractive({ useHandCursor: true }); sc.input.setDraggable(c, true);
       c.setScale(0); sc.tweens.add({ targets: c, scale: 1, duration: 380, delay: j * 120, ease: 'Back.out' });
@@ -509,8 +519,8 @@ window.Juego2 = (() => {
     const card = sc.add.container(sc.W / 2, y).setDepth(60);
     const bg = sc.add.graphics().fillStyle(0x1d2a44, .2).fillRoundedRect(-150 + 4, -s * .9 + 6, 300, s * 1.9, 26).fillStyle(0xffffff, 1).fillRoundedRect(-150, -s * .9, 300, s * 1.9, 26);
     const col = COLS[sc.idx % COLS.length];
-    const img = sc.add.image(0, -s * .1, 'block_' + col).setDisplaySize(s, s);
-    const t = sc.add.text(0, -s * .16, L0[0], { ...font(), color: TXT[col], fontSize: Math.round(s * .58) + 'px' }).setOrigin(.5).setResolution(DPR * 1.5);
+    const img = sc.add.image(0, -s * .1, 'b3_' + sc.idx).setDisplaySize(s, s);
+    const t = sc.add.text(0, -s * .16, L0[0], { ...font(), color: TXT[col], fontSize: Math.round(s * .58) + 'px' }).setOrigin(.5).setVisible(false);
     const cap = sc.add.text(0, s * .62, 'La letra que seguía era la ' + L0[0], { ...font('600'), color: '#1d2a44', fontSize: '20px', align: 'center', wordWrap: { width: 270 } }).setOrigin(.5).setResolution(DPR * 1.5);
     card.add([bg, img, t, cap]); card.setScale(0);
     sc.tweens.add({ targets: card, scale: 1, duration: 420, ease: 'Back.out' });
@@ -522,7 +532,7 @@ window.Juego2 = (() => {
     sc.obs.forEach(o => o.img && o.img.destroy()); sc.obs = []; sc.bridge = null;
     sc.choices && sc.choices.forEach(o => o.destroy()); sc.choices = [];
     if (sc.gate) { sc.gate.c.destroy(); sc.gate = null }
-    sc.p.hat.y = (72 / 260 - .5) * 260; sc.p.hat.angle = 0; sc.m.armF.angle = 0;
+    sc.p.hat.y = sc.p.hat.baseY; sc.p.hat.angle = 0; sc.m.armF.angle = 0;
     sc.gap = 1; sc.m.c.x = -sc.ph; sc.lunge = 6; sc.fall = false; sc.fallY = 0;
     newSegment(2.2, false); musicPlay(); say('¡Otra vez! ¡Corre!');
   }
@@ -554,7 +564,7 @@ window.Juego2 = (() => {
     if (sc.gate) { sc.gate.c.destroy(); sc.gate = null }
     jy.v = 0;
     Object.assign(sc, { idx: 0, gap: 1, gapVis: 1, speed: 0, jumping: false, ducking: false, fall: false, fallY: 0, mJump: 0, lunge: 7, danger: 0, tipsLeft: { jump: 3, branch: 3 }, paused: false, musicOff: false });
-    sc.p.c.angle = 0; sc.p.hat.y = (72 / 260 - .5) * 260; sc.p.hat.angle = 0; face('eye'); sc.p.sweat.setVisible(false);
+    sc.p.c.angle = 0; sc.p.hat.y = sc.p.hat.baseY; sc.p.hat.angle = 0; face('eye'); sc.p.sweat.setVisible(false);
     layout();
     sc.speed = Math.max(170, Math.min(300, sc.W * .42));
     sc.m.c.x = -sc.ph;
