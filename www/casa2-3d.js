@@ -10,7 +10,7 @@ const COLS = ['red', 'yellow', 'blue', 'green', 'purple'];
 const GATE_S = 30, WRONG_S = 6;
 const PATH_W = 9, HALF = PATH_W / 2 - .7;          // ancho del camino y límite del pingüino
 const SEG = 120;                                    // distancia entre puertas
-const P_MAX = 7, M_BASE = 5.3;                      // velocidades (más calmadas)
+const P_MAX = 9.5, M_BASE = 7.2;                    // velocidades
 const CATCH = 1.7, START_GAP = 8;
 const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches } catch (e) { return false } };
 const $ = s => document.querySelector(s);
@@ -223,7 +223,7 @@ function update(dt) {
   if (st.phase === 'run' || st.phase === 'gate') {
     if (st.stun > 0) st.stun -= dt;
     const ix = input.x, iy = input.y;
-    want = st.stun > 0 || st.fall > 0 ? 0 : Math.max(0, iy) * P_MAX;
+    want = st.fall > 0 ? 0 : Math.max(0, iy) * P_MAX * (st.stun > 0 ? .4 : 1);
     if (st.py <= 0 || want > st.vz) st.vz += (want - st.vz) * Math.min(1, dt * (want > st.vz ? 4 : 6));
     if (st.fall <= 0) st.px = Math.max(-HALF, Math.min(HALF, st.px + ix * 7 * dt));
     if (input.jump) { st.jumpBuf = .3; input.jump = false }
@@ -278,7 +278,7 @@ function update(dt) {
 }
 function hit(o) {
   // rebota hacia atrás, delante del obstáculo, para que pueda volver a saltar
-  st.stun = .45; st.vz = 0; st.inv = .6;
+  st.stun = .3; st.vz = 0; st.inv = .5;
   if (o && o.z !== undefined) st.pz = Math.max(st.pz, o.z + (o.k === 'rock' ? o.rad + 1.2 : 1.6));
   APP.sfx('bad', .45); monkeyCall(); look(1.1);
   say('¡Uy! ¡Cuidado!');
