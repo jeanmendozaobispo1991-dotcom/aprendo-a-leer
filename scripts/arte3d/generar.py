@@ -1,5 +1,6 @@
 """Genera el arte 3D (Three.js) y lo guarda en www/img3d/.
-Uso:  python3 scripts/arte3d/generar.py [1|2]   (Casa 1 o Casa 2; requiere playwright + Pillow)"""
+Uso:  python3 scripts/arte3d/generar.py   (requiere playwright + Pillow).
+La Casa 2 no usa imágenes: es 3D en vivo (www/casa2-3d.js y www/3d/modelos.js)."""
 import asyncio, base64, io, json, os, sys, threading, functools
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from PIL import Image
@@ -8,9 +9,7 @@ from playwright.async_api import async_playwright
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SALIDA = os.path.join(AQUI, '..', '..', 'www', 'img3d')
 TILE = 224
-CASA = sys.argv[1] if len(sys.argv) > 1 else '1'
-PAGINA = {'1': 'generar.html', '2': 'generar2.html'}[CASA]
-JSON = {'1': 'pinguino.json', '2': 'casa2.json'}[CASA]
+PAGINA, JSON = 'generar.html', 'pinguino.json'
 
 
 class Quiet(SimpleHTTPRequestHandler):
