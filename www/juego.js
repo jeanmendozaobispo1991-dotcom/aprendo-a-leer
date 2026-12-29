@@ -30,6 +30,9 @@ window.Juego = (() => {
       ['star_01', 'star_02', 'star_03', 'spark_01'].forEach(k => this.load.image(k, 'kenney/fx/' + k + '.png'));
       this.load.image('check', 'kenney/ui/green_checkmark.png');
       this.load.image('cross', 'kenney/ui/red_cross.png');
+      // Arte 3D (Three.js, scripts/arte3d): pingüino por partes y fichas de letras
+      ['body', 'wingL', 'wingR', 'eyes', 'happy', 'beak'].forEach(k => this.load.image('p3_' + k, 'img3d/p3_' + k + '.png'));
+      L.forEach((_, i) => { this.load.image('b3_' + i, 'img3d/b3_' + i + '.png'); this.load.image('i3_' + i, 'img3d/i3_' + i + '.png') });
     }
     create() {
       sc = this;
@@ -56,18 +59,19 @@ window.Juego = (() => {
 
       // Pingüino
       const pg = this.add.container(0, 0).setDepth(12);
+      // todas las partes miden 520 px (260 unidades) y comparten el mismo encuadre
       const part = (k, ox = .5, oy = .5) => {
-        const im = this.add.image((ox - .5) * 240, (oy - .5) * 260, k).setOrigin(ox, oy).setScale(1 / R);
+        const im = this.add.image((ox - .5) * 260, (oy - .5) * 260, k).setOrigin(ox, oy).setScale(1 / R);
         pg.add(im); return im;
       };
       this.p = {
         c: pg,
-        wingL: part('p_wingL', 56 / 240, 142 / 260),
-        body: part('p_body'),
-        eyes: part('p_eyes', .5, 116 / 260),
-        happy: part('p_happy', .5, 116 / 260).setVisible(false),
-        beak: part('p_beak', .5, 130 / 260),
-        wingR: part('p_wingR', 184 / 240, 142 / 260)
+        wingL: part('p3_wingL', .2807, .4877),
+        wingR: part('p3_wingR', .7193, .4877),
+        body: part('p3_body', .5, .9),
+        eyes: part('p3_eyes', .5, .328),
+        happy: part('p3_happy', .5, .328).setVisible(false),
+        beak: part('p3_beak', .5, .3775)
       };
       this.tweens.add({ targets: this.p.body, scaleY: { from: 1 / R, to: .975 / R }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
       const blink = () => {
@@ -98,8 +102,9 @@ window.Juego = (() => {
         const col = COLS[i % COLS.length];
         const c = this.add.container(0, 0).setDepth(10).setSize(48, 48);
         const shadow = this.add.ellipse(0, 0, 10, 4, 0x1d2a44, .16);
-        const img = this.add.image(0, 0, 'ice');
-        const txt = this.add.text(0, 0, ch, { fontFamily: 'Fredoka, system-ui, sans-serif', fontStyle: '700', color: '#5aa6cf' }).setOrigin(.5).setResolution(DPR * 1.5).setAlpha(.8);
+        const img = this.add.image(0, 0, 'i3_' + i);
+        // la letra ya viene dentro de la ficha 3D; el texto queda oculto
+        const txt = this.add.text(0, 0, ch, { fontFamily: 'Fredoka, system-ui, sans-serif', fontStyle: '700', color: '#5aa6cf' }).setOrigin(.5).setVisible(false);
         const chk = this.add.image(0, 0, 'check').setVisible(false);
         c.add([shadow, img, txt, chk]);
         const t = { i, ch, nm, col, c, shadow, img, txt, chk, state: 'frozen', fx: .5, fy: .5 };
@@ -172,11 +177,11 @@ window.Juego = (() => {
     // pingüino y globo
     let bx0, by0, bw0, bh0;
     if (land) {
-      sc.p.c.setPosition(pad + left / 2, top + ph / 2 + 10).setScale(ph / 260);
+      sc.p.c.setPosition(pad + left / 2, top + ph / 2 + 10).setScale(ph / 236);
       bw0 = left - 4; bh0 = Math.min(big ? 150 : 110, (H - top) * .26);
       bx0 = pad; by0 = top + ph + 34; sc.tail = 'up';
     } else {
-      sc.p.c.setPosition(pad + ph * .46, top + ph / 2 + 2).setScale(ph / 260);
+      sc.p.c.setPosition(pad + ph * .46, top + ph / 2 + 2).setScale(ph / 236);
       bx0 = pad + ph * .98; bw0 = W - bx0 - pad; bh0 = Math.min(ph * .78, big ? 140 : 96);
       by0 = top + ph * .5 - bh0 / 2 - 4; sc.tail = 'left';
     }
@@ -259,8 +264,7 @@ window.Juego = (() => {
   // ---------- Efectos ----------
   function crack(t) {
     if (!calm()) sc.shards.explode(12, t.c.x, t.c.y);
-    t.img.setTexture('block_' + t.col).setDisplaySize(sc.s, sc.s);
-    t.txt.setColor(TXT[t.col]).setAlpha(1).setShadow(0, 2, 'rgba(0,0,0,.22)', 0, false, true);
+    t.img.setTexture('b3_' + t.i).setDisplaySize(sc.s, sc.s);
     sc.tweens.add({ targets: t.c, scale: { from: 1.28, to: 1 }, duration: 380, ease: 'Back.out' });
   }
   function starBurst(x, y, n = 12) { if (!calm()) { sc.stars.setTexture(['star_01', 'star_02', 'star_03', 'spark_01'][n % 4]); sc.stars.explode(n, x, y) } }
@@ -435,7 +439,7 @@ window.Juego = (() => {
     sc.time.delayedCall(1500, blink);
     sc.tiles.forEach(t => {
       t.state = 'frozen'; t.bouncing = false; t.c.angle = 0; t.c.setScale(1).setDepth(10);
-      t.img.setTexture('ice'); t.txt.setColor('#5aa6cf').setAlpha(.8).setShadow(0, 0, 'rgba(0,0,0,0)', 0);
+      t.img.setTexture('i3_' + t.i);
       t.chk.setVisible(false);
       if (!t.c.input) t.c.setInteractive({ useHandCursor: true });
       sc.input.setDraggable(t.c, false);
