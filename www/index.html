@@ -121,6 +121,8 @@ body.land .mtop{width:min(100%,calc((100vh - 130px) * 1.818))}
 #joy{position:absolute;z-index:5;left:calc(22px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.28);box-shadow:inset 0 0 0 4px rgba(255,255,255,.7);touch-action:none}
 #joyK{position:absolute;left:43px;top:43px;width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18);pointer-events:none}
 #jumpB{position:absolute;z-index:5;right:calc(26px + env(safe-area-inset-right));bottom:calc(40px + env(safe-area-inset-bottom));width:104px;height:104px;border-radius:50%;border:0;background:#ff9a1f;box-shadow:0 6px 0 #c96f00;display:grid;place-items:center;touch-action:none}
+#count3{position:absolute;z-index:7;left:0;right:0;top:30%;text-align:center;font:700 96px/1 Fredoka,system-ui,sans-serif;color:#fff;-webkit-text-stroke:4px #1d2a44;paint-order:stroke;text-shadow:0 6px 0 rgba(0,0,0,.2);pointer-events:none}
+#count3.go{animation:cnt3 1s ease-out}@keyframes cnt3{from{transform:scale(1.8);opacity:0}25%{transform:scale(1);opacity:1}to{transform:scale(.9);opacity:1}}
 #jumpB.on{transform:translateY(4px);box-shadow:0 2px 0 #c96f00}
 .card3{position:absolute;z-index:8;left:50%;top:40%;transform:translate(-50%,-50%);width:300px;padding:20px;border-radius:26px;background:#fff;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.15);animation:pop3 .4s cubic-bezier(.3,1.5,.5,1)}
 .card3 img{width:150px}.card3 p{font:600 21px Fredoka,system-ui,sans-serif;color:#1d2a44;margin:8px 0 0}
@@ -166,6 +168,7 @@ select{font:inherit;font-size:16px;min-height:44px;width:100%;border-radius:12px
   <div id="danger3"></div>
   <div id="hud3"><div id="strip3"></div><div id="bub3"></div></div>
   <div id="timer3" hidden></div>
+  <div id="count3" hidden></div>
   <div id="letters3"></div>
   <div id="joy" aria-label="Palanca para moverse"><div id="joyK"></div></div>
   <button id="jumpB" aria-label="Saltar"><svg viewBox="0 0 24 24" width="44" height="44"><path d="M12 4l7 8h-4.5v8h-5v-8H5z" fill="#fff"/></svg></button>

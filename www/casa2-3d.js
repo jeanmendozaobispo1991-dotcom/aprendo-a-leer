@@ -10,7 +10,7 @@ const COLS = ['red', 'yellow', 'blue', 'green', 'purple'];
 const GATE_S = 30, WRONG_S = 6;
 const PATH_W = 9, HALF = PATH_W / 2 - .7;          // ancho del camino y límite del pingüino
 const SEG = 120;                                    // distancia entre puertas
-const P_MAX = 9.5, M_BASE = 7.2;                    // velocidades
+const P_MAX = 7, M_BASE = 5.3;                      // velocidades (más calmadas)
 const CATCH = 1.7, START_GAP = 8;
 const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches } catch (e) { return false } };
 const $ = s => document.querySelector(s);
@@ -189,6 +189,18 @@ function reset(fromIdx = 0) {
   drawStrip(); hideChoices(); $('#card3').hidden = true; $('#timer3').hidden = true;
   R.cam.position.set(2.2, 6, st.mz + 9);
 }
+function countdown(then) {
+  st.phase = 'count';
+  const el = $('#count3'); let n = 3;
+  const step = () => {
+    if (!st || st.paused) { el.hidden = true; return }
+    el.hidden = false; el.textContent = n > 0 ? n : '¡Corre!';
+    el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+    if (n > 0) { APP.sfx('grab', .45, .8 + (3 - n) * .1); APP.say(String(n)); n--; st.countT = setTimeout(step, 1000) }
+    else { APP.sfx('ok', .6); st.countT = setTimeout(() => { el.hidden = true }, 700); then() }
+  };
+  step();
+}
 function startRun() {
   st.phase = 'run'; musicPlay();
   say('¡Corre, pingüino! ¡El mono te persigue!');
@@ -212,9 +224,11 @@ function update(dt) {
     if (st.stun > 0) st.stun -= dt;
     const ix = input.x, iy = input.y;
     want = st.stun > 0 || st.fall > 0 ? 0 : Math.max(0, iy) * P_MAX;
-    st.vz += (want - st.vz) * Math.min(1, dt * (want > st.vz ? 4 : 6));
+    if (st.py <= 0 || want > st.vz) st.vz += (want - st.vz) * Math.min(1, dt * (want > st.vz ? 4 : 6));
     if (st.fall <= 0) st.px = Math.max(-HALF, Math.min(HALF, st.px + ix * 7 * dt));
-    if (input.jump && st.py <= 0 && st.fall <= 0 && st.stun <= 0) { st.vy = 9.2; APP.sfx('grab', .3, 1.3) }
+    if (input.jump) { st.jumpBuf = .3; input.jump = false }
+    if (st.jumpBuf > 0) st.jumpBuf -= dt;
+    if (st.jumpBuf > 0 && st.py <= 0 && st.fall <= 0) { st.jumpBuf = 0; st.vy = 9.2; st.stun = 0; if (iy > .2) st.vz = Math.max(st.vz, P_MAX * .85); APP.sfx('grab', .3, 1.3) }  // al saltar toma impulso hacia adelante
     st.pz -= st.vz * dt;
     // puerta: no se puede pasar si está cerrada
     if (st.gate && !st.gate.open && st.pz < st.gate.z + 1.8) { st.pz = st.gate.z + 1.8; st.vz = 0; if (st.phase === 'run') startGate() }
@@ -263,7 +277,9 @@ function update(dt) {
   st.obs = st.obs.filter(o => { if (o.z > st.mz + 12) { R.scene.remove(o.mesh); return false } return true });
 }
 function hit(o) {
-  st.stun = .7; st.vz = 0; st.inv = 1.4; st.vy = 4;
+  // rebota hacia atrás, delante del obstáculo, para que pueda volver a saltar
+  st.stun = .45; st.vz = 0; st.inv = .6;
+  if (o && o.z !== undefined) st.pz = Math.max(st.pz, o.z + (o.k === 'rock' ? o.rad + 1.2 : 1.6));
   APP.sfx('bad', .45); monkeyCall(); look(1.1);
   say('¡Uy! ¡Cuidado!');
 }
@@ -429,7 +445,7 @@ function retry() {
   st.tries++;
   const i = st.idx;
   reset(i);
-  startRun(); say('¡Otra vez! ¡Corre!');
+  say('¡Otra vez!'); countdown(() => { startRun(); say('¡Corre! ¡Que no te alcance!') });
 }
 
 // ---------- Final ----------
@@ -451,12 +467,12 @@ window.Juego2 = {
     boot(); resize(); musicLoad();
     reset(0); st.paused = false; st.musicOff = false;
     cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop);
-    say('¡Hola! Usa la palanca para correr y el botón para saltar');
+    say('Usa la palanca para correr y el botón para saltar');
     APP.say('Usa la palanca para correr y el botón para saltar');
-    setTimeout(() => { if (st.phase === 'intro') startRun() }, 2200);
+    st.countT = setTimeout(() => { if (st.phase === 'intro') countdown(startRun) }, 2600);
     return Promise.resolve();
   },
-  stop() { musicStop(); if (st) { st.paused = true; st.musicOff = true } cancelAnimationFrame(raf) },
+  stop() { musicStop(); if (st) { st.paused = true; st.musicOff = true; clearTimeout(st.countT) } $('#count3').hidden = true; cancelAnimationFrame(raf) },
   _st: () => st, _R: () => R, _input: input,
   _debug: { caught: () => caught(), gate: () => { st.pz = st.gate.z + 3; st.mz = st.pz + 7; st.mx = st.px; R.cam.position.z = st.mz + 6 }, hit: () => hit({}) }
 };
