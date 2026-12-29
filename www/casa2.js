@@ -460,7 +460,10 @@ window.Juego2 = (() => {
   function dropLetter(c, p) {
     sc.tweens.add({ targets: c, scale: 1, duration: 120 });
     if (sc.phase !== 'gate') return;
-    const [lx, ly] = lockXY(), near = Math.hypot(p.worldX - lx, p.worldY - ly) < sc.ph * .75;
+    const [lx, ly] = lockXY(), g = sc.gate, m = c.displayWidth * .6;
+    // vale soltarla en cualquier parte de la puerta (no solo justo en el candado), con el dedo o con la ficha encima
+    const inGate = (x, y) => x > g.c.x - g.w / 2 - m && x < g.c.x + g.w / 2 + m && y > g.c.y - g.h / 2 - m && y < g.c.y + g.h / 2 + m;
+    const near = inGate(p.worldX, p.worldY) || inGate(c.x, c.y) || Math.hypot(c.x - lx, c.y - ly) < sc.ph;
     if (!near) { c.setDepth(20); sc.tweens.add({ targets: c, x: c.home[0], y: c.home[1], duration: 300, ease: 'Back.out' }); APP.sfx('back', .3); return }
     if (c.ch === sc.idx) openGate(c); else wrongLetter(c, lx, ly);
   }
