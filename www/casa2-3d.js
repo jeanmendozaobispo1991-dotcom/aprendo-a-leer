@@ -44,7 +44,7 @@ function boot() {
   if (booted) return; booted = true;
   const host = $('#three2');
   const r = new THREE.WebGLRenderer({ antialias: true });
-  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
   r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NeutralToneMapping;
   host.appendChild(r.domElement);
@@ -82,6 +82,7 @@ function boot() {
       const t = r2() < .3 ? palm(r2) : tree(r2); t.position.set(x, 0, z); t.rotation.y = r2() * 6; g.add(t);
       if (k % 3 === 0) { const b = bush(r2); b.position.set(side * (PATH_W / 2 + .8 + r2() * 1.5), 0, -r2() * 30); g.add(b) }
     }
+    g.traverse(o => { o.castShadow = false; o.matrixAutoUpdate = false; o.updateMatrix() }); g.matrixAutoUpdate = true;
     g.position.z = -i * 30; scene.add(g); chunks.push(g);
   }
 
@@ -223,10 +224,10 @@ function update(dt) {
   if (st.phase === 'run' || st.phase === 'gate') {
     if (st.stun > 0) st.stun -= dt;
     const ix = input.x, iy = input.y;
-    want = st.fall > 0 ? 0 : Math.max(0, iy) * P_MAX * (st.stun > 0 ? .4 : 1);
+    want = st.fall > 0 ? 0 : Math.max(0, iy) * P_MAX * (st.stun > 0 ? .5 : 1);
     if (st.py <= 0 || want > st.vz) st.vz += (want - st.vz) * Math.min(1, dt * (want > st.vz ? 4 : 6));
     if (st.fall <= 0) st.px = Math.max(-HALF, Math.min(HALF, st.px + ix * 7 * dt));
-    if (input.jump) { st.jumpBuf = .3; input.jump = false }
+    if (input.jump) { st.jumpBuf = .45; input.jump = false }
     if (st.jumpBuf > 0) st.jumpBuf -= dt;
     if (st.jumpBuf > 0 && st.py <= 0 && st.fall <= 0) { st.jumpBuf = 0; st.vy = 9.2; st.stun = 0; if (iy > .2) st.vz = Math.max(st.vz, P_MAX * .85); APP.sfx('grab', .3, 1.3) }  // al saltar toma impulso hacia adelante
     st.pz -= st.vz * dt;
@@ -245,6 +246,7 @@ function update(dt) {
   // choques
   if (st.phase === 'run' && st.inv <= 0 && st.fall <= 0) for (const o of st.obs) {
     const dz = Math.abs(st.pz - o.z);
+    if (o.done) continue;
     if (o.k === 'log' && dz < .7 && st.py < .85) { hit(o); break }
     if (o.k === 'rock' && dz < .9 && Math.abs(st.px - o.x) < o.rad * .8 + .4 && st.py < 1.2) { hit(o); break }
     if (o.k === 'river' && dz < o.d - .2 && st.py <= 0) { splash(o); break }
@@ -278,8 +280,9 @@ function update(dt) {
 }
 function hit(o) {
   // rebota hacia atrás, delante del obstáculo, para que pueda volver a saltar
-  st.stun = .3; st.vz = 0; st.inv = .5;
-  if (o && o.z !== undefined) st.pz = Math.max(st.pz, o.z + (o.k === 'rock' ? o.rad + 1.2 : 1.6));
+  // tropieza y pasa de largo: pierde velocidad un momento (el mono se acerca) pero nunca se queda trabado
+  st.stun = .45; st.vz = Math.min(st.vz, P_MAX * .35); st.inv = .9; st.vy = Math.max(st.vy, 5);
+  if (o) o.done = true;
   APP.sfx('bad', .45); monkeyCall(); look(1.1);
   say('¡Uy! ¡Cuidado!');
 }
