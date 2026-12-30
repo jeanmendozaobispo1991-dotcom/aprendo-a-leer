@@ -4,6 +4,7 @@
 // Reglas: cada puerta de bambú se abre con la letra que sigue (30 s, -6 s si falla);
 // si el mono te atrapa, se dice la letra que seguía y vuelves a la última puerta.
 import { THREE, penguin, monkey, tree, palm, bush, log, rock, gate, rng } from './3d/modelos.js';
+import { Sky } from 'three/addons/objects/Sky.js';
 
 const APP = window.APP, { L, N } = APP;
 const COLS = ['red', 'yellow', 'blue', 'green', 'purple'];
@@ -43,27 +44,41 @@ function monkeyCall() {
 function boot() {
   if (booted) return; booted = true;
   const host = $('#three2');
-  const r = new THREE.WebGLRenderer({ antialias: true });
+  const r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
-  r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NeutralToneMapping;
+  r.outputColorSpace = THREE.SRGBColorSpace;
+  // luz física: cielo con dispersión atmosférica, tono ACES y el cielo ilumina los materiales
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = .5;
   host.appendChild(r.domElement);
   const scene = new THREE.Scene();
-  const SKY = 0xcfe9d2;
-  scene.background = new THREE.Color(SKY); scene.fog = new THREE.Fog(SKY, 28, 95);
-  const cam = new THREE.PerspectiveCamera(55, 1, .1, 200);
-  scene.add(new THREE.HemisphereLight(0xf4fff0, 0x5d8a4a, 1.5));
-  const sun = new THREE.DirectionalLight(0xfff4dc, 2.2); sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 60 });
+  const cam = new THREE.PerspectiveCamera(55, 1, .1, 1500);
+  const sky = new Sky(); sky.scale.setScalar(1000);
+  const U = sky.material.uniforms;
+  U.turbidity.value = 7; U.rayleigh.value = 1.6; U.mieCoefficient.value = .006; U.mieDirectionalG.value = .86;
+  const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 32), THREE.MathUtils.degToRad(35));
+  U.sunPosition.value.copy(sunDir);
+  scene.add(sky);
+  // el mismo cielo, convertido en luz de ambiente y reflejos (iluminación basada en imagen)
+  const pm = new THREE.PMREMGenerator(r), skyScene = new THREE.Scene(), sky2 = new Sky(); sky2.scale.setScalar(1000);
+  Object.keys(U).forEach(k => { sky2.material.uniforms[k].value = U[k].value }); skyScene.add(sky2);
+  scene.environment = pm.fromScene(skyScene).texture; scene.environmentIntensity = .35;
+  // neblina de la selva: más densa a lo lejos, del color del horizonte
+  const HAZE = 0x9fbfae; scene.fog = new THREE.FogExp2(HAZE, .011);
+  scene.add(new THREE.HemisphereLight(0xdff2ff, 0x4a6b3a, .35));
+  const sun = new THREE.DirectionalLight(0xffe2b8, 5); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; sun.shadow.radius = 3;
+  Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 90 });
+  sun.dir = sunDir;
   scene.add(sun, sun.target);
-
+  const SKY = HAZE;
   // suelo: textura generada (camino de tierra en el centro y pasto a los lados)
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256; const cx = cv.getContext('2d');
   cx.fillStyle = '#5bb05a'; cx.fillRect(0, 0, 256, 256);
   const rr = rng(7);
   for (let i = 0; i < 900; i++) { cx.fillStyle = ['#4fa04f', '#66bb63', '#57a955'][i % 3]; cx.fillRect(rr() * 256, rr() * 256, 2 + rr() * 3, 4 + rr() * 6) }
   const tex = new THREE.CanvasTexture(cv); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(30, 30); tex.colorSpace = THREE.SRGBColorSpace;
-  const grass = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }));
+  const grass = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ map: tex, roughness: .95, envMapIntensity: .6 }));
   grass.rotation.x = -Math.PI / 2; grass.receiveShadow = true; scene.add(grass);
   const cv2 = document.createElement('canvas'); cv2.width = 128; cv2.height = 256; const c2 = cv2.getContext('2d');
   const gr = c2.createLinearGradient(0, 0, 128, 0); gr.addColorStop(0, 'rgba(201,150,95,0)'); gr.addColorStop(.12, '#c9965f'); gr.addColorStop(.88, '#c9965f'); gr.addColorStop(1, 'rgba(201,150,95,0)');
@@ -82,14 +97,14 @@ function boot() {
       const t = r2() < .3 ? palm(r2) : tree(r2); t.position.set(x, 0, z); t.rotation.y = r2() * 6; g.add(t);
       if (k % 3 === 0) { const b = bush(r2); b.position.set(side * (PATH_W / 2 + .8 + r2() * 1.5), 0, -r2() * 30); g.add(b) }
     }
-    g.traverse(o => { o.castShadow = false; o.matrixAutoUpdate = false; o.updateMatrix() }); g.matrixAutoUpdate = true;
+    g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false } o.matrixAutoUpdate = false; o.updateMatrix() }); g.matrixAutoUpdate = true;
     g.position.z = -i * 30; scene.add(g); chunks.push(g);
   }
 
   const P = penguin(), M = monkey();
   scene.add(P.root, M.root);
   const blob = (s) => { const m = new THREE.Mesh(new THREE.CircleGeometry(s, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .18, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = .04; scene.add(m); return m };
-  R = { r, scene, cam, sun, grass, path, chunks, P, M, pShadow: blob(.8), mShadow: blob(.7), host };
+  R = { r, scene, cam, sun, sky, grass, path, chunks, P, M, pShadow: blob(.8), mShadow: blob(.7), host };
   window.addEventListener('resize', resize); resize();
   controls();
 }
@@ -188,7 +203,7 @@ function reset(fromIdx = 0) {
   buildSegment(st.idx, 0);
   R.P.hat.position.set(-.02, .5, 0); R.P.hat.rotation.set(0, 0, -.1);
   drawStrip(); hideChoices(); $('#card3').hidden = true; $('#timer3').hidden = true;
-  R.cam.position.set(2.2, 6, st.mz + 9);
+  R.cam.position.set(2.2, 6, st.mz + 9); st.look3 = null; st.ph = st.mph = 0;
 }
 function countdown(then) {
   st.phase = 'count';
@@ -298,11 +313,18 @@ function render(dt) {
   const { P, M, cam, sun } = R, t = st.t;
   // pingüino
   P.root.position.set(st.px, st.py, st.pz);
-  P.root.rotation.y = -input.x * .35 * (st.vz > 1 ? 1 : .3);
-  const run = Math.min(1, st.vz / P_MAX), ph = t * (8 + run * 8);
+  st.yaw = (st.yaw || 0) + ((-input.x * .35 * (st.vz > 1 ? 1 : .3)) - (st.yaw || 0)) * Math.min(1, dt * 8);
+  P.root.rotation.y = st.yaw;
+  const run = Math.min(1, st.vz / P_MAX);
+  st.ph = (st.ph || 0) + dt * (8 + run * 8); const ph = st.ph;
+  st.lean = (st.lean || 0) + ((-.18 * run - (st.stun > 0 ? .3 : 0)) - (st.lean || 0)) * Math.min(1, dt * 8);
+  // aplastarse al caer y estirarse en el aire
+  const sq = st.py > 0 ? 1 + Math.min(.12, Math.abs(st.vy) * .012) : 1 - (st.land > 0 ? st.land * .5 : 0);
+  if (st.land > 0) st.land -= dt; if (st.wasAir && st.py <= 0) st.land = .18; st.wasAir = st.py > 0;
+  P.root.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
   P.feet.forEach((f, i) => { const s = Math.sin(ph + i * Math.PI); f.position.x = f.base.x + s * .35 * run; f.position.y = f.base.y + Math.max(0, Math.cos(ph + i * Math.PI)) * .3 * run });
   P.body.position.y = Math.abs(Math.sin(ph)) * .15 * run;
-  P.inner.rotation.z = -.18 * run - (st.stun > 0 ? .3 : 0);
+  P.inner.rotation.z = st.lean;
   P.wings.forEach((w, i) => { w.rotation.x = (i ? 1 : -1) * (.15 + (st.py > 0 ? 1.1 : .5 + Math.sin(ph) * .4) * (run + (st.py > 0 ? 1 : 0)) * .8) });
   P.scarf.rotation.z = Math.sin(t * 14) * .25 * (run + .2);
   // mirar atrás asustado cuando el mono está cerca o al chocar
@@ -312,7 +334,8 @@ function render(dt) {
   P.eyes.eye.visible = !back; P.eyes.scared.visible = back;
   R.pShadow.position.set(st.px, .04, st.pz); R.pShadow.scale.setScalar(1 - Math.min(.5, st.py * .2));
   // mono
-  const mrun = st.phase === 'run' || st.phase === 'gate' ? 1 : 0, mph = t * 13;
+  st.mrun = (st.mrun || 0) + (((st.phase === 'run' || st.phase === 'gate') ? 1 : 0) - (st.mrun || 0)) * Math.min(1, dt * 5);
+  const mrun = st.mrun; st.mph = (st.mph || 0) + dt * 13 * (.4 + .6 * mrun); const mph = st.mph;
   M.root.position.set(st.mx, st.my, st.mz);
   M.legs.forEach((l, i) => l.rotation.z = Math.sin(mph + i * Math.PI) * .7 * mrun);
   const reach = st.danger;
@@ -327,9 +350,12 @@ function render(dt) {
   const shake = st.stun > 0 && !calm() ? (Math.random() - .5) * .25 : 0;
   cam.position.x += (cxp - cam.position.x) * Math.min(1, dt * 4); cam.position.y += (cy - cam.position.y) * Math.min(1, dt * 4);
   cam.position.z += (cz - cam.position.z) * Math.min(1, dt * 6);
-  cam.lookAt(st.px * .6 + shake, 1.4 + shake, st.pz - 5);
+  st.look3 = st.look3 || new THREE.Vector3(st.px * .6, 1.4, st.pz - 5);
+  st.look3.lerp(new THREE.Vector3(st.px * .6, 1.4 + st.py * .25, st.pz - 5), Math.min(1, dt * 7));
+  cam.lookAt(st.look3.x + shake, st.look3.y + shake, st.look3.z);
   // sol y sombras siguen al pingüino
-  sun.position.set(st.px + 8, 16, st.pz + 6); sun.target.position.set(st.px, 0, st.pz - 4);
+  R.sun.target.position.set(st.px, 0, st.pz - 8); R.sun.position.copy(R.sun.target.position).addScaledVector(R.sun.dir, 50);
+  R.sky.position.copy(cam.position);
   // suelo y bosque siguen el avance
   const gz = Math.round(st.pz / 10) * 10; R.grass.position.z = gz - 60; R.path.position.z = gz - 60;
   R.chunks.forEach(c => { while (c.position.z > cam.position.z + 15) c.position.z -= 180; while (c.position.z < cam.position.z - 175) c.position.z += 180 });

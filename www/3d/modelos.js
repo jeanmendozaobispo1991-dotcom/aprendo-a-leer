@@ -1,7 +1,7 @@
 // Modelos 3D de la Casa 2 (persecución en la selva), hechos con Three.js.
 // Todos miran hacia -z (hacia el fondo de la pantalla).
-import * as THREE from '../vendor/three.module.js';
-import { RoundedBoxGeometry } from '../addons/RoundedBoxGeometry.js';
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 export { THREE };
 
 const S = new THREE.SphereGeometry(1, 32, 24);
