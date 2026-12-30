@@ -250,7 +250,7 @@ function clip(k){if(!(k in clips))clips[k]=fetch('audio/'+k+'.mp3').then(r=>{if(
 const SFX={wake:['glass_001','glass_002','glass_003','glass_005','glass_006'],ok:['confirmation_001'],bad:['error_006'],back:['drop_002'],grab:['select_002'],mix:['pluck_001','pluck_002'],win:['confirmation_004'],tada:['maximize_004'],cheer:['celebra_1','celebra_2','celebra_3'],kids:['ninos_yay']};
 const sbuf={};
 function sload(n){if(!(n in sbuf))sbuf[n]=fetch('kenney/sfx/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>actx().decodeAudioData(b)).catch(()=>null);return sbuf[n]}
-function sfx(kind,vol=.7,rate=1){const a=SFX[kind],n=a[Math.floor(Math.random()*a.length)];actx();
+function sfx(kind,vol=.7,rate=1){if(document.hidden)return;const a=SFX[kind],n=a[Math.floor(Math.random()*a.length)];actx();
   sload(n).then(buf=>{if(!buf||!ac){plin(kind==='bad'?210:kind==='back'?330:660+Math.random()*300,.25,.15);return}
     const src=ac.createBufferSource(),g=ac.createGain();src.buffer=buf;src.playbackRate.value=rate;g.gain.value=vol;src.connect(g).connect(ac.destination);src.start()})}
 function boing(){try{actx();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();
@@ -260,7 +260,7 @@ function boing(){try{actx();const t=ac.currentTime,o=ac.createOscillator(),g=ac.
   o.connect(g).connect(ac.destination);o.start(t);l.start(t);o.stop(t+.5);l.stop(t+.5)}catch(e){}}
 function preload(){Object.values(SFX).flat().forEach(sload);fetch('frases.json').then(r=>r.json()).then(F=>F.forEach(f=>clip(slug(f.t)))).catch(()=>{})}
 function hush(){sayTok++;clearTimeout(sayTimer);if(cur){try{cur.onended=null;cur.stop()}catch(e){}cur=null}try{speechSynthesis.cancel()}catch(e){}try{const T=NT();T&&T.stop()}catch(e){}}
-function say(text,cb){hush();const tok=sayTok;actx();
+function say(text,cb){hush();if(document.hidden)return;const tok=sayTok;actx();
   clip(slug(text)).then(buf=>{if(tok!==sayTok)return;
     if(!buf||!ac){ttsSay(text,cb);return}
     const src=ac.createBufferSource();src.buffer=buf;src.connect(ac.destination);cur=src;
@@ -268,6 +268,12 @@ function say(text,cb){hush();const tok=sayTok;actx();
 
 function openGame(){preload();actx();map.hidden=true;game.hidden=false;done.hidden=true;window.scrollTo(0,0);sfx('grab',.5);say('Toca cada letra para despertarla');Juego.start(()=>{done.hidden=false;renderMap()})}
 function openGame2(){preload();actx();map.hidden=true;$('game2').hidden=false;$('done2').hidden=true;window.scrollTo(0,0);sfx('grab',.5);Juego2.start(()=>{$('done2').hidden=false;renderMap()})}
+// si la app pasa a segundo plano, se calla y se congela; al volver sigue con 3-2-1
+document.addEventListener('visibilitychange',()=>{
+  const ac2=(typeof ac!=="undefined")?ac:null;
+  if(document.hidden){hush();try{ac2&&ac2.suspend()}catch(e){}if(!$('game2').hidden&&window.Juego2)Juego2.pause();if(!game.hidden&&window.Juego&&Juego.pause)Juego.pause()}
+  else{try{ac2&&ac2.resume()}catch(e){}if(!$('game2').hidden&&window.Juego2)Juego2.resume();if(!game.hidden&&window.Juego&&Juego.resume)Juego.resume()}
+});
 function toMap2(){hush();Juego2.stop();$('game2').hidden=true;map.hidden=false;renderMap()}
 function toMap(){hush();Juego.stop();game.hidden=true;map.hidden=false;renderMap()}
 function openPanel(){const es=Object.entries(S.errors).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);

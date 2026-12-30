@@ -16,6 +16,11 @@ const CATCH = 1.7, START_GAP = 8;
 const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches } catch (e) { return false } };
 const $ = s => document.querySelector(s);
 
+
+// temporizadores del juego: se cancelan todos al salir o pausar (así nada sigue sonando por detrás)
+const timers = new Set();
+function later(fn, ms) { const id = window.setTimeout(() => { timers.delete(id); if (st && !st.paused) fn() }, ms); timers.add(id); return id }
+function clearLater() { timers.forEach(id => window.clearTimeout(id)); timers.clear() }
 let R = null, st = null, onDone = () => {}, raf = 0, last = 0, booted = false;
 
 // ---------- Audio ----------
@@ -23,7 +28,7 @@ const music = { buf: null, src: null, gain: null };
 function musicLoad() { const ac = APP.unlock(); if (!ac || music.loading) return; music.loading = fetch('kenney/sfx/persecucion.wav').then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(b => { music.buf = b }).catch(() => {}) }
 function musicPlay() {
   const ac = APP.unlock(); if (!ac) return; musicStop();
-  const go = () => { if (!music.buf || !st || st.musicOff || music.src) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = music.buf; s.loop = true; g.gain.value = .3; s.connect(g).connect(ac.destination); s.start(); music.src = s; music.gain = g };
+  const go = () => { if (!music.buf || !st || st.musicOff || st.paused || document.hidden || music.src) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = music.buf; s.loop = true; g.gain.value = .3; s.connect(g).connect(ac.destination); s.start(); music.src = s; music.gain = g };
   music.buf ? go() : music.loading && music.loading.then(go);
 }
 function musicStop() { try { music.src && music.src.stop() } catch (e) {} music.src = null }
@@ -206,14 +211,14 @@ function reset(fromIdx = 0) {
   R.cam.position.set(2.2, 6, st.mz + 9); st.look3 = null; st.ph = st.mph = 0;
 }
 function countdown(then) {
-  st.phase = 'count';
+  st.phase = 'count'; st.countThen = then; clearLater();
   const el = $('#count3'); let n = 3;
   const step = () => {
     if (!st || st.paused) { el.hidden = true; return }
     el.hidden = false; el.textContent = n > 0 ? n : '¡Corre!';
     el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
-    if (n > 0) { APP.sfx('grab', .45, .8 + (3 - n) * .1); APP.say(String(n)); n--; st.countT = setTimeout(step, 1000) }
-    else { APP.sfx('ok', .6); st.countT = setTimeout(() => { el.hidden = true }, 700); then() }
+    if (n > 0) { APP.sfx('grab', .45, .8 + (3 - n) * .1); APP.say(String(n)); n--; st.countT = later(step, 1000) }
+    else { APP.sfx('ok', .6); st.countT = later(() => { el.hidden = true }, 700); then() }
   };
   step();
 }
@@ -424,7 +429,7 @@ function dragable(el) {
 function wrongLetter(el) {
   const k = L[st.idx][0]; APP.S.errors2 = APP.S.errors2 || {}; APP.S.errors2[k] = (APP.S.errors2[k] || 0) + 1; APP.save();
   APP.sfx('bad', .5); monkeyCall(); look(1);
-  el.classList.add('shake'); setTimeout(() => { el.classList.remove('shake'); el.style.transform = '' }, 450);
+  el.classList.add('shake'); later(() => { el.classList.remove('shake'); el.style.transform = '' }, 450);
   APP.say('Esa es la ' + L[el.ch][1]);
   st.left = Math.max(.5, st.left - WRONG_S);
 }
@@ -432,10 +437,12 @@ function openGate(el) {
   st.phase = 'open'; st.gate.open = true; $('#timer3').hidden = true;
   choices.forEach(c => { if (c !== el) c.classList.add('gone') });
   el.classList.add('into');
-  APP.sfx('cheer', .75); setTimeout(() => APP.sfx('kids', .55, .97 + Math.random() * .08), 250);
-  setTimeout(() => APP.say(L[st.idx][1]), 1300);
+  APP.sfx('cheer', .75); later(() => APP.sfx('kids', .55, .97 + Math.random() * .08), 250);
+  later(() => APP.say(L[st.idx][1]), 1300);
   say(['¡Muy bien!', '¡Eso es!', '¡Genial!', '¡La puerta se abrió!'][Math.floor(Math.random() * 4)]);
-  setTimeout(() => {
+  later(afterOpen, 1700);
+}
+function afterOpen() {
     hideChoices();
     st.idx++; drawStrip(); APP.S.casa2 = Math.max(APP.S.casa2 || 0, st.idx); APP.save();
     if (st.idx >= N) return win();
@@ -443,7 +450,6 @@ function openGate(el) {
     buildSegment(st.idx, z0);
     st.mz = Math.max(st.mz, st.pz + 6);                     // el mono se queda un poco atrás
     st.phase = 'run'; say('¡Corre! ¡Que no te alcance!');
-  }, 1700);
 }
 function updTimer() {
   const f = Math.max(0, st.left) / GATE_S, el = $('#timer3');
@@ -458,8 +464,8 @@ function caught() {
   monkeyCall(); APP.sfx('bad', .5); APP.say('¡Te atrapé!'); say('¡Uy! ¡El mono te atrapó!');
   st.mz = st.pz + 1.1; st.my = 1.2; st.vz = 0;
   R.P.hat.position.y = 1.6; R.P.hat.rotation.z = -1.2;
-  setTimeout(() => { st.my = 0 }, 300);
-  setTimeout(showAnswer, 1700);
+  later(() => { st.my = 0 }, 300);
+  later(showAnswer, 1700);
 }
 function showAnswer() {
   const c = $('#card3'), L0 = L[st.idx];
@@ -467,7 +473,7 @@ function showAnswer() {
   c.querySelector('p').textContent = 'La letra que seguía era la ' + L0[0];
   c.hidden = false; say('');
   APP.say('La letra que seguía era la ' + L0[1]);
-  setTimeout(() => { c.hidden = true; retry() }, 3800);
+  later(() => { c.hidden = true; retry() }, 3800);
 }
 function retry() {
   // vuelve a empezar desde la última puerta alcanzada
@@ -483,10 +489,10 @@ function win() {
   say('¡Escapaste del mono! ¡Sabes todo el abecedario!');
   R.scene.remove(st.gate.mesh); st.gate = null;
   st.mz = st.pz + 14;
-  APP.sfx('tada', .7); setTimeout(() => { APP.sfx('win', .7); APP.sfx('kids', .6) }, 250);
+  APP.sfx('tada', .7); later(() => { APP.sfx('win', .7); APP.sfx('kids', .6) }, 250);
   APP.say('¡Escapaste del mono! ¡Sabes todo el abecedario!');
-  const jump = () => { if (st.phase !== 'win') return; if (st.py <= 0) st.vy = 8; setTimeout(jump, 700) }; jump();
-  setTimeout(() => onDone(), 2600);
+  const jump = () => { if (st.phase !== 'win') return; if (st.py <= 0) st.vy = 8; later(jump, 700) }; jump();
+  later(() => onDone(), 2600);
 }
 
 // ---------- API ----------
@@ -498,10 +504,28 @@ window.Juego2 = {
     cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop);
     say('Usa la palanca para correr y el botón para saltar');
     APP.say('Usa la palanca para correr y el botón para saltar');
-    st.countT = setTimeout(() => { if (st.phase === 'intro') countdown(startRun) }, 2600);
+    st.countT = later(() => { if (st.phase === 'intro') countdown(startRun) }, 2600);
     return Promise.resolve();
   },
-  stop() { musicStop(); if (st) { st.paused = true; st.musicOff = true; clearTimeout(st.countT) } $('#count3').hidden = true; cancelAnimationFrame(raf) },
+  // la app pasa a segundo plano (botón de inicio, otra app, pantalla apagada): todo se congela
+  pause() {
+    if (!st || st.paused) return;
+    st.paused = true; clearLater(); $('#count3').hidden = true; musicStop(); cancelAnimationFrame(raf);
+  },
+  // al volver: cuenta 3-2-1 y sigue donde estaba
+  resume() {
+    if (!st || !st.paused || st.musicOff) return;
+    st.paused = false; input.x = input.y = 0; input.jump = false;
+    cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop);
+    const ph = st.phase;
+    if (ph === 'run' || ph === 'gate') countdown(() => { st.phase = ph; musicPlay(); if (ph === 'gate') askLetter() });
+    else if (ph === 'count') countdown(st.countThen || startRun);
+    else if (ph === 'intro') countdown(startRun);
+    else if (ph === 'open') { afterOpen(); if (st.phase === 'run') countdown(() => { st.phase = 'run'; musicPlay() }) }
+    else if (ph === 'caught') showAnswer();
+    else if (ph === 'win') onDone();
+  },
+  stop() { musicStop(); clearLater(); if (st) { st.paused = true; st.musicOff = true } $('#count3').hidden = true; cancelAnimationFrame(raf) },
   _st: () => st, _R: () => R, _input: input,
   _debug: { caught: () => caught(), gate: () => { st.pz = st.gate.z + 3; st.mz = st.pz + 7; st.mx = st.px; R.cam.position.z = st.mz + 6 }, hit: () => hit({}) }
 };

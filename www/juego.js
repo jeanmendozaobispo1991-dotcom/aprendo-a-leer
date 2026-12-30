@@ -474,6 +474,8 @@ window.Juego = (() => {
   return {
     start(cb) { onDone = cb || (() => {}); return boot().then(() => { game.loop.wake && game.loop.wake(); reset() }) },
     stop() { readTok++; if (game) game.loop.sleep && game.loop.sleep() },
+    pause() { readTok++; if (game) game.loop.sleep && game.loop.sleep() },
+    resume() { if (game) game.loop.wake && game.loop.wake() },
     readAll, _sc: () => sc,
     refreshHint() {}
   };
